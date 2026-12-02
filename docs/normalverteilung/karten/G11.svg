@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-10-30T07:43:35.539013</dc:date>
+    <dc:date>2026-12-02T16:48:10.234355</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -326,46 +326,21 @@ z
     </g>
    </g>
    <g id="text_3">
-    <!-- $0.122 \leq p \leq 0.228$ -->
-    <g style="fill: #9867a5" transform="translate(37.376261 149.426634) scale(0.1564 -0.1564)">
-     <defs>
-      <path id="PennstanderMath-ExtraLight-79e" d="M 1914 -29 
-C 2842 -29 3347 470 3347 1267 
-C 3347 1901 2893 2221 2518 2282 
-C 2915 2422 3206 2768 3206 3338 
-C 3206 4051 2653 4390 1898 4390 
-C 1094 4390 512 4003 512 3235 
-C 512 2694 794 2410 1072 2278 
-C 675 2141 336 1715 336 1206 
-C 336 445 838 -29 1914 -29 
-z
-M 1869 291 
-C 1315 291 710 464 710 1222 
-C 710 1971 1382 2125 1853 2125 
-C 2531 2125 2992 1891 2992 1219 
-C 2992 579 2477 291 1869 291 
-z
-M 1875 2432 
-C 1309 2432 886 2573 886 3200 
-C 886 3712 1213 4077 1859 4077 
-C 2464 4077 2851 3862 2851 3293 
-C 2851 2739 2416 2432 1875 2432 
-z
-" transform="scale(0.015625)"/>
-     </defs>
-     <use xlink:href="#PennstanderMath-ExtraLight-793" transform="translate(0 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-d" transform="translate(46.049957 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-794" transform="translate(74.149933 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-795" transform="translate(117.799896 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-795" transform="translate(170.29985 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-2d6" transform="translate(239.909787 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-813" transform="translate(303.46972 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-2d6" transform="translate(380.979651 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-793" transform="translate(444.539584 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-d" transform="translate(490.589542 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-795" transform="translate(518.689517 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-795" transform="translate(571.189471 0.40625)"/>
-     <use xlink:href="#PennstanderMath-ExtraLight-79e" transform="translate(623.689426 0.40625)"/>
+    <!-- $0.121 \leq p \leq 0.229$ -->
+    <g style="fill: #9867a5" transform="translate(38.392861 149.426634) scale(0.1564 -0.1564)">
+     <use xlink:href="#PennstanderMath-ExtraLight-793" transform="translate(0 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-d" transform="translate(46.049957 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-794" transform="translate(74.149933 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-795" transform="translate(117.799896 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-794" transform="translate(170.29985 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-2d6" transform="translate(231.059796 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-813" transform="translate(294.61973 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-2d6" transform="translate(372.12966 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-793" transform="translate(435.689594 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-d" transform="translate(481.739551 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-795" transform="translate(509.839526 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-795" transform="translate(562.339481 0.796875)"/>
+     <use xlink:href="#PennstanderMath-ExtraLight-79f" transform="translate(614.839435 0.796875)"/>
     </g>
    </g>
   </g>

@@ -1669,14 +1669,14 @@ function nv3PruefeBild(t, b){
     }
   }
   const sollQ = {g: 'g', p: 'mu', n: 'breite'}[A.frage];
-  if (!b.frage) add(false, 'Noch fehlt das «?». Klicken Sie auf eine Grenze, auf μ oder auf die Breite σ.');
+  if (!b.frage) add(false, 'Noch fehlt das «?». Klicken Sie auf eine Grenze, auf n oder auf p.');
   else if (b.frage !== sollQ) add(false, {
       g: 'Das «?» an der Grenze hiesse: Die Grenze ist gesucht. Steht sie nicht in der Aufgabe?',
-      mu: 'Das «?» an μ hiesse: p ist gesucht. Steht p nicht in der Aufgabe?',
-      breite: 'Das «?» an der Breite hiesse: n ist gesucht. Steht n nicht in der Aufgabe?'}[b.frage]);
+      mu: 'Das «?» bei p hiesse: p ist gesucht. Steht p nicht in der Aufgabe?',
+      breite: 'Das «?» bei n hiesse: n ist gesucht. Steht n nicht in der Aufgabe?'}[b.frage]);
   else add(true, {g: 'Das «?» an der Grenze: Sie ist gesucht.',
-                  mu: 'Das «?» an μ: p ist gesucht, damit ist μ = n · p offen.',
-                  breite: 'Das «?» an der Breite: n ist gesucht, damit ist σ offen.'}[b.frage]);
+                  mu: 'Das «?» bei p: p ist gesucht, damit sind μ = n · p und σ offen.',
+                  breite: 'Das «?» bei n: n ist gesucht, damit sind μ und σ offen.'}[b.frage]);
   // Beschriftung (Nachtrag 2026-10-16): mu mit Wert bzw. Term, die
   // gegebene Grenze mit ihrem Wert. Ist die Grenze gesucht, traegt sie «?».
   u.push(nv3PruefeMuS(b.mu, 'mu', A, 'μ im Bild'));
@@ -1728,20 +1728,33 @@ function nv3BauSvg(b, statisch){
   // mu und die Breite sigma
   const ziel = (art, inhalt, titel) => statisch ? inhalt
     : `<g class="ziel" data-ziel="${art}"><title>${titel}</title>${inhalt}</g>`;
+  // FEHLERBEHOBEN (Rueckmeldung Maurus, 2026-11-30, Notizen 3 und 4):
+  // Das «?» fuer n und p sass an μ bzw. an der Breite σ; Maurus suchte n
+  // und p im Bild und fand sie nicht. Ursache: Das Bild kannte n und p
+  // nur ueber μ und σ, und ob p oder n gesucht ist, sind ohnehin beide
+  // offen. Jetzt stehen n und p als eigene Klickziele dort, wo das
+  // fertige Bild «n ?» bzw. «p ?» zeigt (oben rechts, wie nv3Bild).
+  // Die Schluessel bleiben 'mu' (p gesucht) und 'breite' (n gesucht),
+  // damit gespeicherte Staende gelten.
   const qMu = b.frage === 'mu', qBr = b.frage === 'breite';
   h += `<line x1="${zx(0)}" y1="${Y0}" x2="${zx(0)}" y2="${hy(1)}" stroke="${MAT}" stroke-width="1.2" stroke-dasharray="4 4"/>`;
-  h += ziel('mu', `<rect class="hit" x="${zx(0) - 26}" y="${Y0 + 4}" width="52" height="24" rx="5" fill="transparent"/>`
-    + txt(zx(0), Y0 + 21, qMu ? 'μ ?' : 'μ', qMu ? `font-size="20" font-weight="700" fill="${AKZ}" text-anchor="middle"`
-                                              : `font-size="17" fill="${TIN}" text-anchor="middle"`), '«?» an μ setzen');
+  h += txt(zx(0), Y0 + 21, 'μ', `font-size="17" fill="${TIN}" text-anchor="middle"`);
+  const np = (art, name, x, gesetzt) => {
+    if (statisch && !gesetzt) return '';
+    return ziel(art, `<rect class="hit" x="${x - 6}" y="${hy(0.9) - 24}" width="${gesetzt ? 52 : 30}" height="32" rx="5" fill="transparent"/>`
+      + txt(x, hy(0.9), gesetzt ? name + ' ?' : name, gesetzt ? `font-size="20" font-weight="700" fill="${AKZ}" text-anchor="start"`
+                                                             : `font-size="18" fill="${MAT}" text-anchor="start"`),
+      `«?» an ${name} setzen: ${name} ist gesucht`);
+  };
+  h += np('breite', 'n', zx(0.72), qBr);
+  if (!(statisch && qBr)) h += np('mu', 'p', zx(0.72) + (qBr ? 52 : 34), qMu);
   // Beschriftung von mu: im Bau ein Feld darueber (HTML), statisch als Text
   if (statisch && String(b.mu || '').trim())
     h += txt(zx(0), Y0 + 50, 'μ = ' + String(b.mu).trim(), `font-size="15" fill="${AKZ}" font-weight="600" text-anchor="middle"`);
   const yb = hy(Math.exp(-0.5));
-  h += ziel('breite', `<rect class="hit" x="${zx(0) + 2}" y="${yb - 24}" width="${zx(1) - zx(0) + 10}" height="32" rx="5" fill="transparent"/>`
-    + `<line x1="${zx(0) + 3}" y1="${yb}" x2="${zx(1) - 3}" y2="${yb}" stroke="${qBr ? AKZ : MAT}" stroke-width="1.4"/>`
-    + `<path d="M${zx(0) + 3},${yb} l7,-4 v8 Z M${zx(1) - 3},${yb} l-7,-4 v8 Z" fill="${qBr ? AKZ : MAT}"/>`
-    + txt((zx(0) + zx(1)) / 2, yb - 7, qBr ? 'σ ?' : 'σ', qBr ? `font-size="19" font-weight="700" fill="${AKZ}" text-anchor="middle"`
-                                                             : `font-size="15" fill="${MAT}" text-anchor="middle"`), '«?» an die Breite σ setzen');
+  h += `<line x1="${zx(0) + 3}" y1="${yb}" x2="${zx(1) - 3}" y2="${yb}" stroke="${MAT}" stroke-width="1.4"/>`
+    + `<path d="M${zx(0) + 3},${yb} l7,-4 v8 Z M${zx(1) - 3},${yb} l-7,-4 v8 Z" fill="${MAT}"/>`
+    + txt((zx(0) + zx(1)) / 2, yb - 7, 'σ', `font-size="15" fill="${MAT}" text-anchor="middle"`);
   // die Grenzen
   const lab = {};
   Object.entries(b.lab || {}).forEach(([k, w]) => { lab[k] = String(w || '').trim(); });
@@ -2082,7 +2095,7 @@ function nv3PruefeErg(t, z){
   const lies = x => nv3Wert(nv3Zahl(x));
   const leer = x => !String(x ?? '').trim();
   // NEU (FASSUNG CHILBI 6): art 'pp' = zwei Grenzen fuer p (zweiseitig),
-  // nach innen gerundet (Chilbi-Umfrage).
+  // nach aussen gerundet (Chilbi-Umfrage, seit 2026-12-02).
   const istP = E.art === 'p' || E.art === 'pp', zwei = E.art === 'ab' || E.art === 'pp';
   const runden = {ab: 'abgerundet', auf: 'aufgerundet', aussen: 'nach aussen gerundet', innen: 'nach innen gerundet'}[E.runden] || '';
   const tolRoh = istP ? 6e-4 : (E.art === 'n' ? 0.1 : 0.051);
@@ -2092,7 +2105,7 @@ function nv3PruefeErg(t, z){
     if (istP ? Math.abs(v - soll) < 5e-4 : nv3Gleich(v, soll))
       return [true, `${name} stimmt.`];
     if (Math.abs(v - rohSoll) <= tolRoh)
-      return [true, `${name}: Gerechnet stimmt das. ${E.runden === 'innen' ? 'Damit jedes p darin verträglich ist' : 'Damit die Sicherheit bleibt'}, wird ${runden}: ${nv3Esc(istP ? soll.toFixed(3) : String(soll))}.`];
+      return [true, `${name}: Gerechnet stimmt das. ${E.art === 'pp' ? 'Damit kein verträgliches p verloren geht' : 'Damit die Sicherheit bleibt'}, wird ${runden}: ${nv3Esc(istP ? soll.toFixed(3) : String(soll))}.`];
     const schritt = istP ? 0.001 : 1;
     if (Math.abs(v - (soll - richtung * schritt)) < 1e-6)
       return [false, `${name}: Fast. Runden Sie auf die sichere Seite — hier wird ${runden}.`];
@@ -2104,7 +2117,7 @@ function nv3PruefeErg(t, z){
   if (zwei){
     if (leer(e.a) && leer(e.b)) return {leer: true};
     u = E.art === 'pp'
-      ? [eins(e.a, E.w[0], E.roh[0], 'Die untere Grenze', 1), eins(e.b, E.w[1], E.roh[1], 'Die obere Grenze', -1)]
+      ? [eins(e.a, E.w[0], E.roh[0], 'Die untere Grenze', -1), eins(e.b, E.w[1], E.roh[1], 'Die obere Grenze', 1)]
       : [eins(e.a, E.w[0], E.roh[0], 'a', -1), eins(e.b, E.w[1], E.roh[1], 'b', 1)];
   } else {
     if (leer(e.w)) return {leer: true};
@@ -2408,7 +2421,7 @@ function etappe2(){
       <span class="nv3wahl" role="group">${knopf('gr', 'ein', 'eine Grenze')}${knopf('gr', 'zwei', 'zwei Grenzen')}</span>
       ${b.gr === 'ein' ? `<span class="nv3wahl" role="group">${knopf('seite', 'links', 'links')}${knopf('seite', 'rechts', 'rechts')}</span>` : ''}
       <span class="zart">${b.gr && nv3Linien(b).length
-        ? 'Fläche anklicken: schraffieren. Prozente eintippen. μ und Grenzen beschriften. Grenze, μ oder Breite σ anklicken: «?».'
+        ? 'Fläche anklicken: schraffieren. Prozente eintippen. μ und Grenzen beschriften. Grenze, n oder p anklicken: «?».'
         : (b.gr === 'ein' ? 'Liegt die Grenze links oder rechts?' : 'Wie viele Grenzen hat das Bild?')}</span></div>`;
   const nachBild = z.bildOk ? `
     <p class="nv3zart">Das Bild stimmt.
@@ -2555,8 +2568,8 @@ function etappe2(){
       e.stopPropagation();
       menueZu();
       const art = g.dataset.ziel, hier = b.frage === art;
-      const satz = {g: '«?» an die Grenze — sie ist gesucht', mu: '«?» an μ — p ist gesucht',
-                    breite: '«?» an die Breite σ — n ist gesucht'}[art];
+      const satz = {g: '«?» an die Grenze — sie ist gesucht', mu: '«?» an p — p ist gesucht',
+                    breite: '«?» an n — n ist gesucht'}[art];
       const m = document.createElement('div');
       m.className = 'nv3menue';
       m.innerHTML = (hier ? '<button type="button" data-w="weg">«?» wegnehmen</button>'
@@ -2708,7 +2721,7 @@ function etappe2(){
       ${z.rechnung ? `<div class="nv3schritt">${nvEsc(EF.rechnungTitel)}</div>${nv3RechHtml(t)}` : ''}
       ${nv3Offen(z) ? `<div class="gross">Normalverteilung: ${nv3Esc(t.ergebnis)}</div>
       <div>${t.vergleich}</div>
-      <div><b>Warum weicht das ab — oder warum nicht?</b> <button class="knopf leer" id="nv3deut">Eine Deutung</button></div>
+      <div><b>${nvEsc(t.deutfrage || 'Warum weicht das ab — oder warum nicht?')}</b> <button class="knopf leer" id="nv3deut">Eine Deutung</button></div>
       <div class="nv3deutung" id="nv3deutung" hidden>${t.deutung}</div>` : ''}</div>`;
     const urteil = () => {
       const u = document.getElementById('nv3ergurteil');
@@ -3181,7 +3194,7 @@ function nvE3Bild(t){
   const von = t.a === null ? lo : t.a, bis = t.b === null ? hi : t.b;
   const flaeche = pts.filter(([x]) => x >= zx(von) && x <= zx(bis));
   const F = "font-family=\"'Fira Sans','Segoe UI',sans-serif\"";
-  let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bild der Behauptung">`;
+  let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bild der Nullhypothese">`;
   h += `<path d="M${zx(von)},${Y0} ` + flaeche.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(' ') + ` L${zx(bis)},${Y0} Z" fill="#d9c6df"/>`;
   h += `<line x1="${X0 - 6}" y1="${Y0}" x2="${X1 + 6}" y2="${Y0}" stroke="#6c6357" stroke-width="1.4"/>`;
   h += `<path d="${pts.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1)).join(' ')}" fill="none" stroke="#2d2924" stroke-width="2.2"/>`;
@@ -3249,7 +3262,7 @@ function etappe3(){
     const zeigen = k => gesperrt ? '' : `<button type="button" class="knopf leer zeigen" data-zeigen="${k}">${nvEsc(NV8T.zeigen)}</button>`;
     feld.innerHTML = `<div class="nv8test">
       <div class="nv8schritt"><h4>${nvEsc(NV8T.schritt.behauptung)}${zeigen('behauptung')}</h4>${fuehr('behauptung')}
-        <div class="nv8zeile">${eingabe('n', 'n =')} ${eingabe('p', 'p der Behauptung =')} ${eingabe('x', 'beobachtet: X =')}</div></div>
+        <div class="nv8zeile">${eingabe('n', 'n =')} ${eingabe('p', 'p der Nullhypothese =')} ${eingabe('x', 'beobachtet: X =')}</div></div>
       <div class="nv8schritt"><h4>${nvEsc(NV8T.schritt.seite)}${zeigen('seite')}</h4>${fuehr('seite')}
         <div class="nv8zeile">${knoepfe('seite', NV8.seiten)}</div></div>
       <div class="nv8schritt"><h4>${nvEsc(NV8T.schritt.bereich)}${zeigen('bereich')}</h4>${fuehr('bereich')}
@@ -3271,21 +3284,21 @@ function etappe3(){
       const ok = z.ent === t.entscheid;
       p.className = 'nv8ent ' + (ok ? 'ok' : 'nein');
       p.textContent = ok ? '✓ ' + t.sache
-        : 'Schauen Sie ins Bild: Liegt X im schraffierten Bereich der Behauptung? Wenn ja, ist das Ergebnis mit ihr verträglich.';
+        : 'Schauen Sie ins Bild: Liegt X im Annahmebereich der Nullhypothese? Wenn ja, ist das Ergebnis mit ihr verträglich.';
     };
     const pruefen = () => {
       const u = [], rot = new Set();
       const num = f => { const r = nv3Term(nv3Teile(z[f] || '').slice(-1)[0] || ''); return r.f && !r.vars.size ? r.f({}) : NaN; };
       const fehl = (f, satz) => { rot.add(f); u.push([false, satz]); };
       if (num('n') !== t.n) fehl('n', 'n ist die Zahl der Versuche in der Aufgabe.');
-      if (!(nv3Term(z.p || '').f && nv3Passt(nv3Term(z.p).f, () => t.p, '') === 'ok')) fehl('p', 'p ist der Anteil, den die Behauptung nennt.');
+      if (!(nv3Term(z.p || '').f && nv3Passt(nv3Term(z.p).f, () => t.p, '') === 'ok')) fehl('p', 'p ist der Anteil, den die Nullhypothese nennt.');
       if (num('x') !== t.x) fehl('x', 'X ist das beobachtete Ergebnis.');
       if (z.seite !== t.seite) fehl('seite', 'Lesen Sie die Frage noch einmal: Wird nur in eine Richtung vermutet, oder zählt jede Abweichung?');
       if (String(z.c) !== String(t.c)) fehl('c', t.seite === 'zwei' ? 'Zweiseitig: c zur Sicherheit, wie in Etappe 1 und 2.'
         : 'Einseitig liegen die ganzen 5 % auf einer Seite: c wie für 90 % zweiseitig.');
       const mu = nv3Term(nv3Teile(z.mu || '').slice(-1)[0] || ''), sg = nv3Term(nv3Teile(z.s || '').slice(-1)[0] || '');
-      if (!(mu.f && !mu.vars.size && nv3Passt(mu.f, () => t.mu, '') === 'ok')) fehl('mu', 'μ = n · p, mit dem p der Behauptung.');
-      if (!(sg.f && !sg.vars.size && nv3Passt(sg.f, () => t.s, '') !== 'falsch')) fehl('s', 'σ = √(n · p · (1 − p)), mit dem p der Behauptung.');
+      if (!(mu.f && !mu.vars.size && nv3Passt(mu.f, () => t.mu, '') === 'ok')) fehl('mu', 'μ = n · p, mit dem p der Nullhypothese.');
+      if (!(sg.f && !sg.vars.size && nv3Passt(sg.f, () => t.s, '') !== 'falsch')) fehl('s', 'σ = √(n · p · (1 − p)), mit dem p der Nullhypothese.');
       const nahe = (f, soll) => Math.abs(num(f) - soll) <= 1.01;
       if (t.a !== null && !nahe('a', t.a_genau)) fehl('a', 'Die untere Grenze ist μ − c · σ.');
       if (t.b !== null && !nahe('b', t.b_genau)) fehl('b', 'Die obere Grenze ist μ + c · σ.');
@@ -3294,7 +3307,7 @@ function etappe3(){
     const urteil = p => {
       feld.querySelectorAll('input[data-f]').forEach(x => { x.classList.toggle('rot', p.rot.has(x.dataset.f)); x.classList.toggle('gruen', z.geprueft && !p.rot.has(x.dataset.f) && !!x.value.trim()); });
       feld.querySelectorAll('[data-wahl]').forEach(x => x.classList.toggle('rot', p.rot.has(x.dataset.wahl)));
-      meld.innerHTML = p.ok ? '<li class="ok">✓ Behauptung, Seite und Bereich stimmen. Jetzt entscheiden.</li>'
+      meld.innerHTML = p.ok ? '<li class="ok">✓ Nullhypothese, Seite und Annahmebereich stimmen. Jetzt entscheiden.</li>'
         : p.u.map(([, s]) => `<li>${nvEsc(s)}</li>`).join('');
     };
     const fahneTest = () => {
@@ -3358,7 +3371,7 @@ function etappe3(){
         + (alle ? `<div class="nv8frage">${nvEsc(FQ.frage)}<div class="wahl">${FQ.wahl.map(([w, n]) =>
             `<button type="button" class="knopf leer" data-fq="${w}" aria-pressed="${I.frage === w}"${gesperrt ? ' disabled' : ''}>${nvEsc(n)}</button>`).join('')}</div>`
           + (I.frage ? (I.frage === FQ.richtig ? `<p class="nv8bg"><b>✓ ${nvEsc(NV8T.sicht)}</b>${nvEsc(FQ.sicht)}</p>`
-                                              : '<p class="nv8ent nein">Noch nicht. Welcher Fehler passiert, wenn die Behauptung stimmt?</p>') : '')
+                                              : '<p class="nv8ent nein">Noch nicht. Welcher Fehler passiert, wenn die Nullhypothese stimmt?</p>') : '')
           + '</div>' : '');
       nvE3Sortieren({gesperrt, legen: (id, z) => {
         if (gesperrt) return;
