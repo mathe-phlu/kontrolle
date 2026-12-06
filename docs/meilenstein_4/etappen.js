@@ -591,14 +591,16 @@ function m4Ebene(svg, G){
    Schätzen e^z · Schätzen Log. Alle Werte gehen ueber m4T aufs Brett. */
 const M4_BILD = {
   exp: ['z einzeichnen', 'x wird zu eˣ', 'y auf den Einheitskreis', 'w = eˣ · cis(y)'],
-  log: ['w einzeichnen', 'Länge wird zu ln|w|', 'Winkel wird zu y', 'z = Log(w)'],
+  log: ['w einzeichnen', 'Länge wird zu ln|w|', 'Winkel wird zu y', 'z = Log(w)', 'Eine Runde mehr: y ± 2π'],
 };
-const M4_TEILE = [['zexp', 'Zuschauen: <i>e<sup>z</sup></i>'], ['zlog', 'Zuschauen: Log'],
-                  ['sexp', 'Schätzen: <i>e<sup>z</sup></i>'], ['slog', 'Schätzen: Log']];
+/* GEAENDERT (Rike, 2026-12-06 spaet): wie Etappe 1 zwei Schritte oben -
+   «Schritt 1 Idee und Schritt 2 Schätzen» - und in jedem die Wahl
+   e^z oder Log. Die Teile heissen weiter zexp, zlog, sexp, slog. */
+const M4_TEILE = [['zexp'], ['zlog'], ['sexp'], ['slog']];
 
 /* Ein Bild der Konstruktion. art 'exp': (a, b) ist z; art 'log': (a, b)
    ist w. schritt 0..3, t in [0,1] ist der Fortschritt im Schritt. */
-function m4Szene(E, art, a, b, schritt, t){
+function m4Szene(E, art, a, b, schritt, t, runde){
   const rot = (y, wickel, xs) => {
     /* Die Strecke der Laenge y: senkrecht bei x = xs (wickel 0) oder,
        an der Tangente x = 1, zum Teil auf den Einheitskreis gewickelt -
@@ -673,6 +675,28 @@ function m4Szene(E, art, a, b, schritt, t){
       if (k && Math.abs(yk) < 5.4) E.punkt(x, yk, M4F.matt, 4, `${k > 0 ? '+' : '−'}${Math.abs(k) > 1 ? Math.abs(k) : ''}2π`);
     }
   }
+  if (schritt >= 4){
+    /* NEU (Rike, 2026-12-06 spaet): «zeigen, warum bei 2π höher das
+       gleiche Ergebnis rauskommt». Die Strecke y + 2πk rueckt an die
+       Tangente und wickelt sich auf - als Spirale, damit die ganze Runde
+       mehr sichtbar ist - und endet in derselben Richtung wie y. */
+    const k = runde || 1, Y = phi + 2 * Math.PI * k, u = schritt === 4 ? t : 1;
+    const zk = s => 1 + 0.09 * Math.abs(s) / (2 * Math.PI);           // Spiralradius
+    E.strecke(x, phi, x, Y, M4F.rot, 1.5, '4 4');
+    E.punkt(x, Math.max(-5.45, Math.min(5.45, Y)), '#B8862B', 7, Math.abs(Y) < 5.4 ? `z ${k > 0 ? '+' : '−'} 2π${k * k > 1 ? '·' + Math.abs(k) : ''}i` : '');
+    if (u < 0.25){ const xs = x + (1 - x) * u / 0.25; E.strecke(xs, 0, xs, Y, '#B8862B', 4); }
+    else {
+      const w = (u - 0.25) / 0.75, bo = Y * w, n = Math.max(24, Math.ceil(Math.abs(bo) * 24)), pts = [];
+      for (let j = 0; j <= n; j++){ const q = bo * j / n, rr = zk(q); pts.push([rr * Math.cos(q), rr * Math.sin(q)]); }
+      E.zug(pts, '#B8862B', 4);
+      const rest = Y - bo, c = Math.cos(bo), sn = Math.sin(bo), rr = zk(bo);
+      if (Math.abs(rest) > 1e-6) E.strecke(rr * c, rr * sn, rr * c - rest * sn, rr * sn + rest * c, '#B8862B', 4);
+      if (w >= 1){
+        E.strecke(0, 0, 5.4 * Math.cos(phi), 5.4 * Math.sin(phi), M4F.lila, 2);
+        E.punkt(Math.cos(phi), Math.sin(phi), M4F.rot, 6, 'dieselbe Richtung');
+      }
+    }
+  }
   return [x, phi];
 }
 
@@ -697,12 +721,17 @@ function m4Rechnung(art, a, b, schritt){
     ${z(1, T(`<b>Länge:</b> <i>e<sup>x</sup></i> = ${m4f(r)}, also <i>x</i> = ln ${m4f(r)} = ${m4f(x)}`))}
     ${z(2, Rr(`<b>Winkel:</b> ${m4f(phi * 180 / Math.PI, 0)}° als Bogen auf dem Einheitskreis hat die Länge <i>y</i> = ${m4f(phi)}`))}
     ${z(3, `<b>Log(<i>w</i>) = ${m4kz(x, phi)}</b>`)}
-    ${z(3, `<span class="m4still">Auch <i>y</i> + 2π<i>k</i> passt: Ein Bogen mehr oder weniger um den ganzen Kreis führt zum selben Punkt (grau).</span>`)}
+    ${z(3, `<span class="m4still">Auch <i>y</i> + 2π<i>k</i> passt (grau) — warum, zeigt Schritt 5.</span>`)}
+    ${z(4, `<b>Eine Runde mehr:</b> <i>e</i><sup><i>z</i> + 2π<i>i</i></sup> = <i>e<sup>x</sup></i> · cis(<i>y</i> + 2π) = <i>e<sup>x</sup></i> · cis(<i>y</i>) = <i>w</i>.
+        Der Bogen der Länge <i>y</i> + 2π geht einmal ganz um den Einheitskreis und endet am selben Punkt.
+        Darum hat Log unendlich viele Lösungen; Log(<i>w</i>) ist die mit −π &lt; <i>y</i> ≤ π.`)}
   </div>`;
 }
 
 function etappeKonstruieren(i){
-  m4Buehne(m4Auftrag(i), {id: 'K', name: 'Gausssche Ebene', tisch: false}, '');
+  const t0 = (t => M4_TEILE.some(([k]) => k === t) ? t : 'zexp')(m4T('m4teil'));
+  const a0 = m4Auftrag(i);
+  m4Buehne(t0[0] === 's' ? Object.assign({}, a0, {text: D.etappen[i].auftrag2 || a0.text}) : a0, {id: 'K', name: 'Gausssche Ebene', tisch: false}, '');
   document.querySelector('.buehne.m4').classList.add('bau');
   const links = document.getElementById('feldK');
   const feld = document.getElementById('feld');
@@ -726,7 +755,8 @@ function etappeKonstruieren(i){
     if (x === '' && schaetzen()) return null;
     return x === '' ? VOR[art()] : [Number(x), Number(y)];
   };
-  const schritt = () => Math.max(0, Math.min(3, Number(m4T(K() + ':s')) || 0));
+  const schritt = () => Math.max(0, Math.min(M4_BILD[art()].length - 1, Number(m4T(K() + ':s')) || 0));
+  const runde = () => Number(m4T(K() + ':k')) || 1;
   const tipp = () => { const g = m4T(K() + ':g'); return g ? g.split(',').map(Number) : null; };
   const aufgeloest = () => m4T(K() + ':auf') === '1';
 
@@ -738,7 +768,7 @@ function etappeKonstruieren(i){
     let k = von, t0 = performance.now();
     const lauf = now => {
       const t = Math.min(1, (now - t0) / dauer(k));
-      m4Szene(E, art(), p[0], p[1], k, t);
+      m4Szene(E, art(), p[0], p[1], k, t, runde());
       if (ueber) ueber();
       if (t < 1){ anim = requestAnimationFrame(lauf); return; }
       if (k < bis){ k++; t0 = now; anim = requestAnimationFrame(lauf); return; }
@@ -750,7 +780,7 @@ function etappeKonstruieren(i){
     halt();
     const p = punkt();
     if (!p){ E.grund(); return null; }
-    const ziel = m4Szene(E, art(), p[0], p[1], k, 1);
+    const ziel = m4Szene(E, art(), p[0], p[1], k, 1, runde());
     return ziel;
   }
 
@@ -763,12 +793,15 @@ function etappeKonstruieren(i){
         : 'Jetzt umgekehrt: Tippen Sie in die Ebene: Dort liegt <i>w</i>. Schritt für Schritt sehen Sie, wo <i>z</i> = Log(<i>w</i>) liegt — derselbe Weg rückwärts.'}</p>
       <div class="m4schritte">${M4_BILD[a].map((n, k) => `<button data-s="${k}" class="${k === s ? 'an' : ''}">${k + 1} · ${n}</button>`).join('')}</div>
       ${m4Rechnung(a, p[0], p[1], s)}
-      <div class="m4fuss">${s < 3 ? `<button class="m4knopf voll" id="m4weiterbild">Nächster Schritt ▶</button>` : ''}
+      ${a === 'log' && s === 4 ? `<div class="m4schritte">${[[-1, 'y − 2π'], [1, 'y + 2π'], [2, 'y + 4π']].map(([k, n]) =>
+          `<button data-k="${k}" class="${runde() === k ? 'an' : ''}">${n}</button>`).join('')}</div>` : ''}
+      <div class="m4fuss">${s < M4_BILD[a].length - 1 ? `<button class="m4knopf voll" id="m4weiterbild">Nächster Schritt ▶</button>` : ''}
         <button class="m4knopf" id="m4nochmal">Nochmal ansehen</button></div>
       <p class="m4still">${a === 'exp' ? 'Wählen Sie auch ein <i>z</i> mit negativem <i>x</i> oder negativem <i>y</i>.' : 'Wählen Sie auch ein <i>w</i> innerhalb des Einheitskreises oder unterhalb der reellen Achse.'}</p>`;
     feld.querySelectorAll('[data-s]').forEach(b => b.onclick = () => setzeSchritt(Number(b.dataset.s)));
     const w = feld.querySelector('#m4weiterbild'); if (w) w.onclick = () => setzeSchritt(s + 1);
-    feld.querySelector('#m4nochmal').onclick = () => { m4T(K() + ':s', '3'); zuschauen(); spielen(1, 3); };
+    feld.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { m4T(K() + ':k', b.dataset.k); zuschauen(true); });
+    feld.querySelector('#m4nochmal').onclick = () => { const e = M4_BILD[a].length - 1; m4T(K() + ':s', String(e)); zuschauen(); spielen(1, e); };
     if (beweg && s > 0) spielen(s, s); else still(s);
   }
   function setzeSchritt(k){ m4T(K() + ':s', String(k)); zuschauen(true); }
@@ -815,7 +848,9 @@ function etappeKonstruieren(i){
     halt();
     const t = teil();
     feld.innerHTML = `<p class="m4start">${M4_START_HTML}</p>
-      <div class="m4schritte m4teile">${M4_TEILE.map(([k, n]) => `<button data-teil="${k}" class="${t === k ? 'an' : ''}">${n}</button>`).join('')}</div>
+      <div class="m4schritte m4teile">
+        <button data-teil="${t[0]}exp" class="${art() === 'exp' ? 'an' : ''}"><i>e<sup>z</sup></i></button>
+        <button data-teil="${t[0]}log" class="${art() === 'log' ? 'an' : ''}">Log(<i>z</i>)</button></div>
       <div id="m4teilinhalt"></div>`;
     feld.querySelectorAll('[data-teil]').forEach(b => b.onclick = () => { m4T('m4teil', b.dataset.teil); teilZeigen(); });
     if (schaetzen()) schaetzenZeigen(beweg); else zuschauen(beweg);
@@ -837,12 +872,21 @@ function etappeKonstruieren(i){
   });
 
   window._m4auffrischen = name => {
-    if (name === 'm4teil'){ teilZeigen(); return; }
+    if (name === 'm4teil'){ if (teil()[0] !== t0[0]) los(); else teilZeigen(); return; }
     if (!name || !name.startsWith(K() + ':')) return;
     const n = name.slice(K().length + 1);
     if (schaetzen()) schaetzenZeigen(n === 'auf' && aufgeloest());
-    else zuschauen(n === 's');
+    else zuschauen(n === 's' || n === 'k');
   };
+  const leiste = document.createElement('div');
+  leiste.className = 'm4schritte m4e1';
+  leiste.innerHTML = [['z', 'Schritt 1 · Idee'], ['s', 'Schritt 2 · Schätzen']]
+    .map(([k, n]) => `<button data-e2="${k}" class="${t0[0] === k ? 'an' : ''}">${n}</button>`).join('');
+  document.querySelector('#buehne .auftrag').appendChild(leiste);
+  leiste.querySelectorAll('[data-e2]').forEach(b => b.onclick = () => {
+    if (b.dataset.e2 === teil()[0]) return;
+    m4T('m4teil', b.dataset.e2 + art()); los();
+  });
   window._m3neu = null;
   window._m4weg = halt;
   teilZeigen();
