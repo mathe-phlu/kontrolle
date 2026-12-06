@@ -7,9 +7,10 @@
    NEU (Rike, 2026-12-06). Spezifikation: themen/meilenstein_4/thema.md.
 
      Etappe 1  Rechnen: Tabelle wie Rikes Whiteboard - Ergebniskarte,
-               weitere Loesungen ja/nein, «Was ist zu tun?», Form
-               «z in … → w in …» (frueher Etappe 2, Rike 2026-12-06 spaet:
-               zusammenlegen); Pruefen je Zelle, Tipp je Zeile.
+               weitere Loesungen ja/nein, «Was ist zu tun?»; Pruefen je
+               Zelle, Tipp je Zeile. Schritt 2: Vierfeldertafel «z in … /
+               w in …» (frueher Etappe 2; Rike 2026-12-06 spaet: «innerhalb
+               der Etappe 1 einen zweiten Schritt»).
      Etappe 2  e^z und Log: EINE Ebene, z und w darin (Rike,
                2026-12-06: «so wie wir es immer hatten»). Zuschauen e^z:
                z antippen, x wird zu e^x, y wird auf den Einheitskreis
@@ -127,7 +128,7 @@ const STIL = `
 .m4uein{line-height:2.1}
 .m4ueb input{font:inherit;font-size:13px;width:4.5em;padding:2px 4px;border:1px solid rgba(0,0,0,.25);border-radius:0}
 .m4teile button{font-size:13.5px}
-.m4rliste button.fertig::after{content:' ✓';color:#3B8A4E}
+.m4e1{margin:6px 0 0;flex-basis:100%}
 .m4zus{max-width:760px;margin:0 auto;padding:10px 16px;font-size:14.5px;line-height:1.6;color:var(--tinte)}
 .m4zus textarea{width:100%;min-height:90px;font:inherit;font-size:14px;padding:6px;box-sizing:border-box;
   border:1px solid rgba(0,0,0,.25);border-radius:0}
@@ -298,10 +299,36 @@ function m4T(k, w){
 window._m3wert = name => { if (window._m4auffrischen) window._m4auffrischen(name); };
 window.KASPER_GEMEINSAM_NORM = s => s.ort && s.ort.startsWith('tisch') ? {ort: s.ort, x: 0, y: 0, rot: 0} : s;
 
+/* ══════════════════ Etappe 1 · zwei Schritte ══════════════════
+   NEU (Rike, 2026-12-06 spaet): Rechnen und Sortieren in EINER Etappe -
+   «nicht als Spalte ... innerhalb der Etappe 1 einen zweiten Schritt».
+   Schritt 1 die Tabelle, Schritt 2 die Vierfeldertafel. Der Schritt
+   geht als Wert `m4e1s` aufs Brett: Die Gruppe sieht denselben. */
+function etappeEins(i){
+  const s = m4T('m4e1s') === '2' ? 2 : 1;
+  const a = m4Auftrag(i);
+  const auf = s === 1 ? a : Object.assign({}, a, {text: D.etappen[i].auftrag2 || a.text});
+  if (s === 1) etappeRechnen(i, auf); else etappeSortieren(i, auf);
+  const leiste = document.createElement('div');
+  leiste.className = 'm4schritte m4e1';
+  leiste.innerHTML = [[1, 'Schritt 1 · Rechnen'], [2, 'Schritt 2 · In welcher Form?']]
+    .map(([k, n]) => `<button data-e1="${k}" class="${k === s ? 'an' : ''}">${n}</button>`).join('');
+  document.querySelector('#buehne .auftrag').appendChild(leiste);
+  leiste.querySelectorAll('[data-e1]').forEach(b => b.onclick = () => {
+    if (Number(b.dataset.e1) === s) return;
+    m4T('m4e1s', b.dataset.e1); los();
+  });
+  const innen = window._m4auffrischen;
+  window._m4auffrischen = name => {
+    if (name === 'm4e1s'){ if ((m4T('m4e1s') === '2' ? 2 : 1) !== s) los(); return; }
+    if (innen) innen(name);
+  };
+}
+
 /* ══════════════════ Etappe 1 · Rechnen ══════════════════ */
-function etappeRechnen(i){
-  m4Buehne(m4Auftrag(i), {id: 'E', name: 'Ergebniskarten', tisch: true},
-           'Rechnung · Ergebnis · weitere Lösungen? · Was ist zu tun? · Form');
+function etappeRechnen(i, auf){
+  m4Buehne(auf || m4Auftrag(i), {id: 'E', name: 'Ergebniskarten', tisch: true},
+           'Rechnung · Ergebnis · weitere Lösungen? · Was ist zu tun?');
   const feld = document.getElementById('feld');
   const tisch = document.getElementById('feldE');
   const R = M4.rechnungen;
@@ -311,12 +338,6 @@ function etappeRechnen(i){
   M4.ergebnisse.forEach(id => { els[id] = karte(id); });
   const T = m4Tisch(tisch, M4.ergebnisse, 4);
 
-  /* NEU (Rike, 2026-12-06 spät): Etappe 1 und 2 zusammengelegt - die
-     Vierfeldertafel ist jetzt die Spalte «Form». «geht in beiden Formen»
-     zaehlt bei den Streckungen (feld nn und pp), dort auch nn oder pp. */
-  const FORMEN = [['nn', 'Normal → Normal'], ['np', 'Normal → Polar'], ['pn', 'Polar → Normal'],
-                  ['pp', 'Polar → Polar'], ['beide', 'in beiden Formen gleich gut']];
-  const formOpt = FORMEN.map(([k, t]) => `<option value="${k}">${t}</option>`).join('');
   const optionen = M4.tun.map(g => `<optgroup label="${g.gruppe}">${
     g.wahl.map(w => `<option value="${w.id}">${w.text}</option>`).join('')}</optgroup>`).join('');
 
@@ -326,7 +347,7 @@ function etappeRechnen(i){
     feld.style.setProperty('--m4karte', kw + 'px');
     feld.innerHTML = `<p class="m4start">${M4_START_HTML}</p>
       <table class="m4tab"><thead><tr><th>Rechnung</th><th>Ergebnis</th>
-      <th>Weitere Lösungen?</th><th>Was ist zu tun?</th><th><i>z</i> in … → <i>w</i> in …</th><th></th></tr></thead><tbody></tbody></table>
+      <th>Weitere Lösungen?</th><th>Was ist zu tun?</th><th></th></tr></thead><tbody></tbody></table>
       <div class="m4fuss"><button class="m4knopf voll" id="m4pruefen1">Prüfen</button>
       <span class="m4meldung" id="m4meldung1"></span></div>`;
     const tb = feld.querySelector('tbody');
@@ -340,8 +361,6 @@ function etappeRechnen(i){
         <td><select data-t="0"><option value="">— wählen —</option>${optionen}</select>
             <select data-t="1"><option value="">— wählen —</option>${optionen}</select>
             <span class="m4zeichen" data-z="t"></span></td>
-        <td><select data-f><option value="">— wählen —</option>${formOpt}</select>
-            <span class="m4zeichen" data-z="f"></span></td>
         <td><button class="m4knopf leise" data-tipp>Tipp</button><div class="m4tippbox"></div></td>`;
       const p = m4Platz('e1-' + r.id, kw + 6, kh + 6);
       const zelle = tr.querySelector('.erg');
@@ -352,10 +371,7 @@ function etappeRechnen(i){
       tr.querySelectorAll('.m4ja button').forEach(bt => {
         bt.onclick = () => { m4T('m4w:' + r.id, bt.dataset.w); m4T('m4p1', ''); zeilen(); };
       });
-      const sf = tr.querySelector('[data-f]');
-      sf.value = m4T('m4f:' + r.id);
-      sf.onchange = () => { m4T('m4f:' + r.id, sf.value); m4T('m4p1', ''); zeilen(); };
-      tr.querySelectorAll('select[data-t]').forEach(s => {
+      tr.querySelectorAll('select').forEach(s => {
         s.value = m4T('m4t:' + r.id + ':' + s.dataset.t);
         s.onchange = () => { m4T('m4t:' + r.id + ':' + s.dataset.t, s.value); m4T('m4p1', ''); zeilen(); };
       });
@@ -379,9 +395,7 @@ function etappeRechnen(i){
     const w = wv ? (wv === 'ja') === r.weitere : null;
     const a = m4T('m4t:' + r.id + ':0'), b = m4T('m4t:' + r.id + ':1');
     const t = (a && b) ? r.tun.some(([x, y]) => (a === x && b === y) || (a === y && b === x)) : null;
-    const fv = m4T('m4f:' + r.id);
-    const f = fv ? (r.feld.includes(fv) || (fv === 'beide' && r.feld.length > 1)) : null;
-    return {e, w, t, f};
+    return {e, w, t};
   }
 
   function zeilen(){
@@ -393,7 +407,7 @@ function etappeRechnen(i){
       const wv = m4T('m4w:' + r.id);
       tr.querySelectorAll('.m4ja button').forEach(bt => bt.classList.toggle('an', bt.dataset.w === wv));
       const u = urteil(r);
-      [['e', u.e], ['w', u.w], ['t', u.t], ['f', u.f]].forEach(([n, v]) => {
+      [['e', u.e], ['w', u.w], ['t', u.t]].forEach(([n, v]) => {
         const z = tr.querySelector(`[data-z="${n}"]`);
         z.className = 'm4zeichen' + (geprueft && v !== null ? (v ? ' ok' : ' nein') : '');
         z.textContent = geprueft && v !== null ? (v ? '✓' : '✗') : '';
@@ -420,14 +434,87 @@ function etappeRechnen(i){
   window._m3neu = () => { m4Verteilen(els, tisch); T.ordnen(); zeilen(); };
   window._m4auffrischen = () => {
     feld.querySelectorAll('tr[data-r] select').forEach(s => {
-      if (document.activeElement === s) return;
-      const rid = s.closest('tr').dataset.r;
-      s.value = s.dataset.f !== undefined ? m4T('m4f:' + rid) : m4T('m4t:' + rid + ':' + s.dataset.t);
+      if (document.activeElement !== s) s.value = m4T('m4t:' + s.closest('tr').dataset.r + ':' + s.dataset.t);
     });
     zeilen();
   };
   m4Bald(zeichnen);
   const neu = () => { T.breite(); T.ordnen(); };
+  window.addEventListener('resize', neu);
+  window._m4weg = () => window.removeEventListener('resize', neu);
+}
+
+/* ══════════════════ Etappe 1, Schritt 2 · Sortieren ══════════════════ */
+function etappeSortieren(i, auf){
+  m4Buehne(auf || m4Auftrag(i), {id: 'R', name: 'Die Rechnungen', tisch: true},
+           'In welcher Form z? In welcher Form w?');
+  const feld = document.getElementById('feld');
+  const tisch = document.getElementById('feldR');
+  const R = M4.rechnungen;
+  const ids = R.map(r => r.id);
+  window._zustaendig = id => ids.includes(id);
+  const els = {};
+  ids.forEach(id => { els[id] = karte(id); });
+  const T = m4Tisch(tisch, ids, 7);
+  const PLAETZE = 8, SP = 4;
+
+  function zeichnen(){
+    Object.values(els).forEach(el => { if (el.parentElement) el.remove(); });
+    const B = feld.clientWidth - 40 - 2 * 6 - 2 * 14;
+    const kw = Math.max(60, Math.min(M4_KW, Math.floor(B / 2 / SP - 8)));
+    const kh = Math.round(kw * M4_SEITE);
+    feld.style.setProperty('--m4karte', kw + 'px');
+    const zone = f => `<div class="m4zone ${f.id === 'nn' || f.id === 'pp' ? 'diag' : ''}">
+      <div class="m4gitter feld" data-ort="e2-${f.id}" style="grid-template-columns:repeat(${SP}, ${kw + 6}px)"></div></div>`;
+    const F = Object.fromEntries(M4.felder.map(f => [f.id, f]));
+    feld.innerHTML = `<p class="m4start">${M4_START_HTML}</p>
+      <div class="m4tafel">
+        <div></div><div class="kopf">w in Normalform</div><div class="kopf">w in Polarform</div>
+        <div class="zeile">z in Normalform</div>${zone(F.nn)}${zone(F.np)}
+        <div class="zeile">z in Polarform</div>${zone(F.pn)}${zone(F.pp)}
+      </div>
+      <div class="m4fuss"><button class="m4knopf voll" id="m4pruefen2">Prüfen</button>
+      <span class="m4meldung" id="m4meldung2"></span></div>`;
+    feld.querySelectorAll('.m4gitter').forEach(g => {
+      for (let k = 0; k < PLAETZE; k++)
+        g.appendChild(m4Platz(g.dataset.ort + '/' + k, kw + 6, kh + 6));
+    });
+    feld.querySelector('#m4pruefen2').onclick = () => { m4T('m4p2', '1'); marken(); };
+    T.breite();
+    m4Verteilen(els, tisch);
+    T.ordnen();
+    marken();
+  }
+
+  function marken(){
+    const geprueft = m4T('m4p2') === '1';
+    let richtig = 0, gelegt = 0;
+    R.forEach(r => {
+      const ort = m4Ort(r.id);
+      const el = els[r.id];
+      const p = el.parentElement && el.parentElement.classList.contains('paar') ? el.parentElement : null;
+      if (!ort.startsWith('e2-')) return;
+      gelegt++;
+      const fid = ort.slice(3).split('/')[0];
+      const ok = r.feld.includes(fid);
+      if (ok) richtig++;
+      if (p){ p.classList.toggle('ok', geprueft && ok); p.classList.toggle('nein', geprueft && !ok); }
+    });
+    feld.querySelectorAll('.paar').forEach(p => { if (!p.querySelector('.k')) p.classList.remove('ok', 'nein'); });
+    const m = feld.querySelector('#m4meldung2');
+    const alle = richtig === R.length;
+    m.className = 'm4meldung' + (geprueft && alle ? ' ok' : '');
+    m.textContent = !geprueft ? '' : alle
+      ? 'Alles richtig. Vier Rechnungen hätten auch ins andere dunkle Feld gepasst — welche, und warum? Und: Welche Rechnungen wechseln die Form?'
+      : gelegt < R.length ? `Noch ${R.length - gelegt} Karten auf dem Tisch. Rot heisst: noch einmal überlegen.`
+                         : 'Rot heisst: noch einmal überlegen. Schauen Sie in Etappe 1, in welcher Form Sie gerechnet haben.';
+  }
+
+  window._nachAblegen = () => { T.ordnen(); m4T('m4p2', ''); marken(); };
+  window._m3neu = () => { m4Verteilen(els, tisch); T.ordnen(); marken(); };
+  window._m4auffrischen = () => marken();
+  m4Bald(zeichnen);
+  const neu = () => zeichnen();
   window.addEventListener('resize', neu);
   window._m4weg = () => window.removeEventListener('resize', neu);
 }
@@ -905,9 +992,9 @@ function m4Etappe(fn){ return function(){
 }; }
 
 ETAPPEN.length = 0;
-/* GEAENDERT (Rike, 2026-12-06 spaet): Sortieren ist als Spalte «Form» in
-   Etappe 1 aufgegangen, «Wo liegt w?» gestrichen. */
-ETAPPEN.push(m4Etappe(() => etappeRechnen(0)),
+/* GEAENDERT (Rike, 2026-12-06 spaet): Sortieren ist Schritt 2 von
+   Etappe 1, «Wo liegt w?» gestrichen. */
+ETAPPEN.push(m4Etappe(() => etappeEins(0)),
              m4Etappe(() => etappeKonstruieren(1)));
 
 /* KOPIERT 2026-12-06 aus meilenstein_3/anbauten.js, unveraendert -
