@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- FEHLERBEHOBEN (2026-08-21): Der Browser hielt diese Seite fest und
+     zeigte nach einem Neubau die alte Fassung weiter. Beim Pruefen sah
+     es aus, als haette die Aenderung nicht gewirkt - zweimal fast auf
+     eine falsche Faehrte gefuehrt.
+     Die Seite selbst wird immer nachgefragt; sie ist klein. Die grossen
+     Teile daneben tragen ein ?v= mit dem Fingerabdruck ihres Inhalts
+     und duerfen im Zwischenspeicher bleiben, solange sie gleich sind. -->
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Meilenstein — Station IV</title>
+<!-- ERSETZT (2026-08-22, Rikes Auftrag «können wir das nicht mitgeben,
+     damit nichts von Google live geholt wird?»): Hier standen drei
+     Zeilen, die Fira Sans, Source Sans und Patrick Hand von
+     fonts.googleapis.com holten.
+
+     Sie waren das EINZIGE Externe an einer sonst selbsttragenden Seite -
+     und sie hielten sie an: Ein <link rel=stylesheet> im <head> blockiert
+     die Ausfuehrung aller nachfolgenden Skripte, bis er geladen ist.
+     Haengt Google, laeuft das Flaechenskript nie an: Seite halb da,
+     Schrift falsch, Karten unbeweglich. Genau dieses Bild am 2026-08-22.
+
+     Dazu ging bei jedem Aufruf einer Schulklasse eine IP an einen
+     Dritten. Siehe bauen/schriften/HERKUNFT.md. -->
+<style>
+@font-face{font-family:'Fira Sans';font-style:normal;font-weight:400;src:url('schriften/FiraSans-Regular.woff') format('woff')}
+@font-face{font-family:'Fira Sans';font-style:italic;font-weight:400;src:url('schriften/FiraSans-Italic.woff') format('woff')}
+@font-face{font-family:'Fira Sans';font-style:normal;font-weight:600;src:url('schriften/FiraSans-SemiBold.woff') format('woff')}
+@font-face{font-family:'Fira Sans';font-style:normal;font-weight:700;src:url('schriften/FiraSans-Bold.woff') format('woff')}
+@font-face{font-family:'Patrick Hand';font-style:normal;font-weight:400;src:url('schriften/PatrickHand-Regular.woff') format('woff')}
+</style>
+
+<link rel="stylesheet" href="flaeche.css?v=52d9b8b2">
+</head><body>
+
+<header><div class="streifen"></div>
+  <h1>Station IV · Meilenstein</h1>
+  
+  <nav id="nav"></nav>
+</header>
+<div id="buehne" style="flex:1 1 auto;display:flex;flex-direction:column;min-height:0"></div>
+
+<script>const D = {"kapitel": 4, "farbe": "aktion", "kopfzeile": "Station IV · Meilenstein", "seitentitel": "Meilenstein — Station IV", "stueck": "Meilenstein Station IV", "nachweis": "<b>Vier Meilensteine, drei davon mit mir.</b> Sie brauchen im Semester drei besuchte Meilensteine. Welche drei, wählen Sie selbst.", "aufnahme": "nie", "mitnehmen": true, "start": {"titel": "Komplexe Potenzen: Rechnen in zwei Formen", "lage": "Startzahl: <i>z</i> = √2 + √2&#8239;<i>i</i> = 2·cis(45°) = 2<i>e</i><sup><i>i</i>π/4</sup>", "frage": "", "nachsatz": ""}, "etappen": [{"nr": 1, "name": "Rechnen", "rang": "Etappe 1", "rolle": "ordnen", "auftrag": "Rechnen Sie mit der Startzahl <i>z</i>. Legen Sie zu jeder Rechnung die passende Ergebniskarte (zwei Karten passen nirgends). Kreuzen Sie an, ob es weitere Lösungen gibt, und wählen Sie, was zu tun ist. Dann prüfen Sie."}, {"nr": 2, "name": "Sortieren", "rang": "Etappe 2", "rolle": "ordnen", "auftrag": "In welcher Form schreiben Sie <i>z</i> am besten hin, und in welcher Form kommt das Ergebnis <i>w</i> heraus? Legen Sie jede Rechnung in ein Feld. Dann prüfen Sie."}, {"nr": 3, "name": "Konstruieren", "rang": "Etappe 3", "rolle": "ordnen", "auftrag": "Was bedeutet <i>e<sup>z</sup></i> geometrisch? Gehen Sie die Schritte der Reihe nach durch und beantworten Sie jede Frage."}, {"nr": 4, "name": "Zusammenfassung", "rang": "Etappe 4", "rolle": "ordnen", "auftrag": "Was haben Sie herausgefunden? Formulieren Sie es zuerst selbst, dann decken Sie auf."}], "auftrag": "", "m4": {"rechnungen": [{"id": "R1", "name": "verdoppeln", "weitere": false, "feld": ["nn", "pp"], "tun": [["re2", "im2"], ["b2", "a1"]], "tipp": ["Strecken mit einer reellen Zahl: Was passiert mit Real- und Imaginärteil?", "2z = 2·√2 + 2·√2 i ≈ 2,83 + 2,83i"]}, {"id": "R2", "name": "halbieren", "weitere": false, "feld": ["nn", "pp"], "tun": [["reh", "imh"], ["bh", "a1"]], "tipp": ["Real- und Imaginärteil werden je durch 2 geteilt.", "√2 / 2 ≈ 0,71, also 0,71 + 0,71i"]}, {"id": "R3", "name": "verdreifachen", "weitere": false, "feld": ["nn", "pp"], "tun": [["re3", "im3"], ["b3", "a1"]], "tipp": ["Wie beim Verdoppeln, nur mit 3.", "3·√2 ≈ 4,24, also 4,24 + 4,24i"]}, {"id": "R4", "name": "dritteln", "weitere": false, "feld": ["nn", "pp"], "tun": [["red", "imd"], ["bd", "a1"]], "tipp": ["Real- und Imaginärteil werden je durch 3 geteilt.", "√2 / 3 ≈ 0,47, also 0,47 + 0,47i"]}, {"id": "R5", "name": "quadrieren", "weitere": false, "feld": ["pp"], "tun": [["bq", "a2"]], "tipp": ["In Polarform: Beträge werden multipliziert, Argumente addiert.", "2·2 = 4 und 45° + 45° = 90°, also 4·cis(90°)"]}, {"id": "R6", "name": "Quadratwurzel ziehen", "weitere": true, "feld": ["pp"], "tun": [["bw", "ah"]], "tipp": ["Rückwärts zum Quadrieren: Welche Zahl ergibt quadriert z?", "√2 ≈ 1,41 und 45° / 2 = 22,5°. Auch 22,5° + 180° passt."]}, {"id": "R7", "name": "kubieren", "weitere": false, "feld": ["pp"], "tun": [["bk", "a3"]], "tipp": ["Wie beim Quadrieren, nur dreimal.", "2³ = 8 und 3·45° = 135°, also 8·cis(135°)"]}, {"id": "R8", "name": "Kubikwurzel ziehen", "weitere": true, "feld": ["pp"], "tun": [["bkw", "ad"]], "tipp": ["Rückwärts zum Kubieren: Welche Zahl ergibt hoch 3 genommen z?", "∛2 ≈ 1,26 und 45° / 3 = 15°. Auch 15° + 120° und 15° + 240° passen."]}, {"id": "R9", "name": "exponentieren", "weitere": false, "feld": ["np"], "tun": [["exp", "im_arg"]], "tipp": ["e^(x+yi) = e^x · e^(yi). Was wird aus x, was aus y?", "Betrag e^1,41 ≈ 4,11; Argument 1,41 im Bogenmass ≈ 81°"]}, {"id": "R10", "name": "logarithmieren", "weitere": true, "feld": ["pn"], "tun": [["ln", "arg_im"]], "tipp": ["Rückwärts zu e^z: Aus dem Betrag wird der Realteil, aus dem Argument der Imaginärteil.", "ln 2 ≈ 0,69 und 45° = π/4 ≈ 0,79, also 0,69 + 0,79i. Auch + 2πi passt."]}], "ergebnisse": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "F1", "F2"], "richtig": {"E1": "R1", "E2": "R2", "E3": "R3", "E4": "R4", "E5": "R5", "E6": "R6", "E7": "R7", "E8": "R8", "E9": "R9", "E10": "R10", "F1": null, "F2": null}, "tun": [{"gruppe": "Normalform", "wahl": [{"id": "re2", "text": "Realteil verdoppeln"}, {"id": "im2", "text": "Imaginärteil verdoppeln"}, {"id": "reh", "text": "Realteil halbieren"}, {"id": "imh", "text": "Imaginärteil halbieren"}, {"id": "re3", "text": "Realteil verdreifachen"}, {"id": "im3", "text": "Imaginärteil verdreifachen"}, {"id": "red", "text": "Realteil dritteln"}, {"id": "imd", "text": "Imaginärteil dritteln"}]}, {"gruppe": "Polarform", "wahl": [{"id": "b2", "text": "Betrag verdoppeln"}, {"id": "bh", "text": "Betrag halbieren"}, {"id": "b3", "text": "Betrag verdreifachen"}, {"id": "bd", "text": "Betrag dritteln"}, {"id": "bq", "text": "Betrag quadrieren"}, {"id": "bk", "text": "Betrag kubieren"}, {"id": "bw", "text": "Quadratwurzel des Betrags"}, {"id": "bkw", "text": "Kubikwurzel des Betrags"}, {"id": "a2", "text": "Argument verdoppeln"}, {"id": "ah", "text": "Argument halbieren"}, {"id": "a3", "text": "Argument verdreifachen"}, {"id": "ad", "text": "Argument dritteln"}, {"id": "a1", "text": "Argument unverändert"}]}, {"gruppe": "Von einer Form in die andere", "wahl": [{"id": "exp", "text": "e hoch Realteil wird der Betrag"}, {"id": "im_arg", "text": "Imaginärteil wird das Argument (Bogenmass)"}, {"id": "ln", "text": "ln des Betrags wird der Realteil"}, {"id": "arg_im", "text": "Argument (Bogenmass) wird der Imaginärteil"}]}], "felder": [{"id": "nn", "z": "Normalform", "w": "Normalform"}, {"id": "np", "z": "Normalform", "w": "Polarform"}, {"id": "pn", "z": "Polarform", "w": "Normalform"}, {"id": "pp", "z": "Polarform", "w": "Polarform"}], "konstruktion": {"x0": 1.4142135623730951, "y0": 1.4142135623730951, "xmin": -1.5, "xmax": 1.6, "ymin": -7.5, "ymax": 7.5}, "start": {"re": 1.4142135623730951, "im": 1.4142135623730951}}};</script>
+<script src="flaeche.js?v=2708faa0"></script>
+<script src="etappen.js?v=4b87e4c0"></script>
+<script>los();</script>
+<script src="paket.js?v=288615c7"></script>
+</body></html>
