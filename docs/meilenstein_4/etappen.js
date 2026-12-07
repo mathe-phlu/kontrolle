@@ -128,6 +128,10 @@ const STIL = `
 .m4gitter.feld{position:static;padding:0;border:none;background:none;height:auto;min-height:0}
 
 .m4bau{display:flex;flex-direction:column;gap:6px;padding:4px 6px}
+.m4zoom{display:flex;gap:4px;align-items:center;font-size:12.5px;color:var(--matt)}
+.m4zoom button{font:inherit;font-size:16px;font-weight:600;width:30px;height:28px;padding:0;cursor:pointer;
+  border:1.4px solid var(--linie);background:#fff;color:var(--tinte);border-radius:2px}
+.m4zoom span{margin-left:6px}
 .m4bau svg{background:#fff;border:1px solid rgba(0,0,0,.08);width:100%;height:auto;touch-action:none}
 .m4regler{display:grid;grid-template-columns:auto 1fr 4.2em;gap:4px 10px;align-items:center;font-size:13px}
 .m4regler input[type=range]{width:100%}
@@ -593,18 +597,24 @@ function m4Zahl(t){ const v = parseFloat(String(t).replace(',', '.').replace('�
 
 function m4Ebene(svg, G){
   /* G = Fenster (Einheiten bis zum Rand). Liefert Zeichenhelfer. */
-  const N = 520, s = (N / 2 - 14) / G, o = N / 2;
+  /* GEAENDERT (Rike, 2026-12-07): «rein und rauszoomen», weil e^2 schnell
+     gross wird - das Fenster G laesst sich ueber fenster(g) aendern. */
+  const N = 520, o = N / 2;
+  let s = 1;
+  const fenster = g => { G = g; s = (N / 2 - 14) / G; };
+  fenster(G);
   svg.setAttribute('viewBox', `0 0 ${N} ${N}`);
   const P = (x, y) => [o + x * s, o - y * s];
   const el = (t, a, p) => { const e = document.createElementNS(M4NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
   const txt = (x, y, t, a) => { const e = el('text', Object.assign({x, y, 'font-size': 14, fill: M4F.matt}, a || {})); e.textContent = t; return e; };
   function grund(){
     svg.innerHTML = '';
+    const linie = G > 15 ? 2 : 1, marke = G > 15 ? 5 : G > 9 ? 4 : G > 6 ? 2 : 1;
     for (let k = -Math.floor(G); k <= G; k++){
-      if (!k) continue;
+      if (!k || k % linie) continue;
       el('line', {x1: P(k, 0)[0], y1: 0, x2: P(k, 0)[0], y2: N, stroke: '#eee6da'});
       el('line', {x1: 0, y1: P(0, k)[1], x2: N, y2: P(0, k)[1], stroke: '#eee6da'});
-      if (k % (G > 6 ? 2 : 1) === 0){
+      if (k % marke === 0){
         txt(P(k, 0)[0], o + 16, String(k).replace('-', '−'), {'text-anchor': 'middle', 'font-size': 12});
         txt(o - 6, P(0, k)[1] + 4, String(k).replace('-', '−') + 'i', {'text-anchor': 'end', 'font-size': 12});
       }
@@ -633,7 +643,7 @@ function m4Ebene(svg, G){
     const q = pt.matrixTransform(svg.getScreenCTM().inverse());
     return [(q.x - o) / s, (o - q.y) / s];
   }
-  return {grund, punkt, strecke, kreis, zug, txt, P, wo, el};
+  return {grund, punkt, strecke, kreis, zug, txt, P, wo, el, fenster, G: () => G};
 }
 
 /* ══════════════════ Etappe 2 · e^z und Log ══════════════════
@@ -789,6 +799,8 @@ function m4Rechnung(art, a, b, schritt){
   </div>`;
 }
 
+const M4_ZOOM = [2.5, 4, 5.5, 8, 12, 20];
+let m4zi = 2;
 function etappeKonstruieren(i){
   const t0 = (t => M4_TEILE.some(([k]) => k === t) ? t : 'zexp')(m4T('m4teil'));
   const a0 = m4Auftrag(i);
@@ -798,9 +810,25 @@ function etappeKonstruieren(i){
   const feld = document.getElementById('feld');
   window._zustaendig = () => false;
   links.style.overflow = 'auto';
-  links.innerHTML = `<div class="m4bau"><svg id="m4svg"></svg></div>`;
+  links.innerHTML = `<div class="m4bau"><div class="m4zoom">
+      <button data-zoom="-1" title="Hineinzoomen">+</button><button data-zoom="1" title="Herauszoomen">−</button>
+      <span id="m4fenster"></span></div><svg id="m4svg"></svg></div>`;
   const svg = links.querySelector('#m4svg');
-  const E = m4Ebene(svg, 5.5);
+  const E = m4Ebene(svg, M4_ZOOM[m4zi]);
+  /* Zoom: jede und jeder fuer sich (nicht aufs Brett). Reicht das Fenster
+     fuer Punkt, Schaetzung oder Ergebnis nicht, wird es von selbst groesser. */
+  const fensterZeigen = () => { links.querySelector('#m4fenster').textContent = `Ausschnitt ±${m4f(M4_ZOOM[m4zi], 1).replace(',0', '')}`; };
+  const zoomSetzen = k => { m4zi = Math.max(0, Math.min(M4_ZOOM.length - 1, k)); E.fenster(M4_ZOOM[m4zi]); fensterZeigen(); };
+  const passend = pts => {
+    const n = Math.max(0, ...pts.filter(Boolean).map(([x, y]) => Math.max(Math.abs(x), Math.abs(y)) * 1.08));
+    let k = m4zi; while (k < M4_ZOOM.length - 1 && M4_ZOOM[k] < n) k++;
+    if (k !== m4zi) zoomSetzen(k);
+  };
+  fensterZeigen();
+  links.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => {
+    zoomSetzen(m4zi + Number(b.dataset.zoom));
+    if (schaetzen()) schaetzenZeigen(); else zuschauen();
+  });
   let anim = null;
   const halt = () => { if (anim){ cancelAnimationFrame(anim); anim = null; } };
 
@@ -848,6 +876,7 @@ function etappeKonstruieren(i){
   /* ---------- Zuschauen ---------- */
   function zuschauen(beweg){
     const s = schritt(), a = art(), p = punkt();
+    passend([p]);
     feld.querySelector('#m4teilinhalt').innerHTML = `
       <p class="m4frage">${a === 'exp'
         ? 'Tippen Sie in die Ebene: Dort liegt <i>z</i>. Dann gehen Sie Schritt für Schritt und sehen, wie aus <i>z</i> der Punkt <i>w</i> = <i>e<sup>z</sup></i> wird.'
@@ -871,14 +900,16 @@ function etappeKonstruieren(i){
   function schaetzenZeigen(beweg){
     const a = art(), p = punkt(), g = tipp(), auf = aufgeloest();
     const wer = a === 'exp' ? ['<i>z</i>', '<i>w</i> = <i>e<sup>z</sup></i>'] : ['<i>w</i>', '<i>z</i> = Log(<i>w</i>)'];
+    const loesung = p && (a === 'exp' ? [Math.exp(p[0]) * Math.cos(p[1]), Math.exp(p[0]) * Math.sin(p[1])]
+                                      : [Math.log(Math.hypot(p[0], p[1])), Math.atan2(p[1], p[0])]);
+    passend([p, g, auf && loesung]);
     let text, knopf = '';
     if (!p) text = `<b>1.</b> Tippen Sie einen Punkt ${wer[0]} in die Ebene.`;
     else if (!auf){
       text = `<b>2.</b> Schätzen Sie: Wo liegt ${wer[1]}? Tippen Sie Ihre Schätzung in die Ebene${g ? ' (nochmal tippen verschiebt sie)' : ''}.`;
       if (g) knopf = `<button class="m4knopf voll" id="m4auf">Einzeichnen lassen</button>`;
     } else {
-      const ziel = a === 'exp' ? [Math.exp(p[0]) * Math.cos(p[1]), Math.exp(p[0]) * Math.sin(p[1])]
-                               : [Math.log(Math.hypot(p[0], p[1])), Math.atan2(p[1], p[0])];
+      const ziel = loesung;
       let d = Math.hypot(ziel[0] - g[0], ziel[1] - g[1]);
       if (a === 'log') for (let k = -2; k <= 2; k++) d = Math.min(d, Math.hypot(ziel[0] - g[0], ziel[1] + 2 * Math.PI * k - g[1]));
       text = `<b>3.</b> ${wer[1]} ≈ ${m4kz(ziel[0], ziel[1])}. Ihre Schätzung liegt ${m4f(d, 1)} daneben.
@@ -921,8 +952,9 @@ function etappeKonstruieren(i){
     let [x, y] = E.wo(e);
     if (!schaetzen() || !punkt() || aufgeloest()){
       // einen neuen Punkt setzen (z bei e^z, w bei Log) - so, dass alles im Bild bleibt
-      if (art() === 'exp'){ x = Math.max(-2, Math.min(1.6, x)); y = Math.max(-5.4, Math.min(5.4, y)); }
-      else { const r = Math.hypot(x, y); if (r < 0.15){ x = 0.15; y = 0; } else if (r > 5.4){ x *= 5.4 / r; y *= 5.4 / r; } }
+      const R = 0.98 * E.G();
+      if (art() === 'exp'){ x = Math.max(-Math.min(2, R), Math.min(Math.log(R), x)); y = Math.max(-R, Math.min(R, y)); }
+      else { const r = Math.hypot(x, y); if (r < 0.15){ x = 0.15; y = 0; } else if (r > R){ x *= R / r; y *= R / r; } }
       m4T(K() + ':x', x.toFixed(2)); m4T(K() + ':y', y.toFixed(2));
       if (schaetzen()){ m4T(K() + ':g', ''); m4T(K() + ':auf', ''); schaetzenZeigen(); }
       else { m4T(K() + ':s', '0'); zuschauen(); }
