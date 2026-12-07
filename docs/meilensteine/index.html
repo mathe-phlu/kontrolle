@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meilensteine · Komplexe Zahlen</title>
+<style>
+@font-face{font-family:Fira;src:url(schriften/FiraSans-Regular.woff) format('woff');font-weight:400}
+@font-face{font-family:Fira;src:url(schriften/FiraSans-SemiBold.woff) format('woff');font-weight:600}
+@font-face{font-family:Fira;src:url(schriften/FiraSans-Italic.woff) format('woff');font-style:italic}
+@font-face{font-family:Hand;src:url(schriften/PatrickHand-Regular.woff) format('woff')}
+:root{--papier:#f8f4ec;--karte:#fffefb;--tinte:#2d2924;--matt:#6c6357;--linie:#e4d9c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--tinte);font-family:Fira,system-ui,sans-serif;font-size:16px;line-height:1.5}
+header{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--linie);background:var(--karte)}
+header .strich{width:4px;height:26px;background:#9867A5}
+header h1{font-family:Hand,Fira,sans-serif;font-weight:400;font-size:24px;margin:0}
+main{max-width:860px;margin:0 auto;padding:26px 20px 40px}
+.vorspann{margin:0 0 22px;color:var(--tinte)}
+.vorspann span{color:var(--matt)}
+.gitter{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+.station{background:var(--karte);border:1px solid var(--linie);border-top:5px solid var(--f);padding:16px 18px 18px;
+  display:flex;flex-direction:column;gap:6px}
+.station .rang{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--f);text-transform:uppercase}
+.station h2{font-family:Hand,Fira,sans-serif;font-weight:400;font-size:23px;margin:0;line-height:1.2}
+.station .wege{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.station a.allein{display:inline-block;background:var(--f);color:#fff;text-decoration:none;font-weight:600;
+  padding:8px 16px;border-radius:2px}
+.station a.allein:hover{filter:brightness(1.08)}
+.station a.gruppe{color:var(--matt);font-size:14px}
+footer{max-width:860px;margin:0 auto;padding:0 20px 30px;font-size:13px;color:var(--matt)}
+</style>
+</head>
+<body>
+<header><div class="strich"></div><h1>Meilensteine · Komplexe Zahlen</h1></header>
+<main>
+<p class="vorspann">Hier können Sie jeden Meilenstein noch einmal für sich durcharbeiten.
+<span>Allein üben heisst: im eigenen Tempo, alle Etappen offen. Es wird nichts
+aufgezeichnet und nichts abgegeben.</span></p>
+<div class="gitter">
+<section class="station" style="--f:#0065A9">
+  <div class="rang">Station I · Komplexe Zahlen</div>
+  <h2>Rechnen mit komplexen Zahlen</h2>
+  <div class="wege"><a class="allein" href="../meilenstein_1/index.html?allein=1">Allein üben</a>
+    <a class="gruppe" href="../meilenstein_1/index.html">in der Gruppe</a></div>
+</section>
+<section class="station" style="--f:#007D57">
+  <div class="rang">Station II · Komplexe Funktionen</div>
+  <h2>Funktionen in unterschiedlichen Darstellungen</h2>
+  <div class="wege"><a class="allein" href="../meilenstein_2/index.html?allein=1">Allein üben</a>
+    <a class="gruppe" href="../meilenstein_2/index.html">in der Gruppe</a></div>
+</section>
+<section class="station" style="--f:#E09E5A">
+  <div class="rang">Station III · Komplexe Folgen</div>
+  <h2>Komplexe Folgen: Iteratoren und Zyklen</h2>
+  <div class="wege"><a class="allein" href="../meilenstein_3/index.html?allein=1">Allein üben</a>
+    <a class="gruppe" href="../meilenstein_3/index.html">in der Gruppe</a></div>
+</section>
+<section class="station" style="--f:#9867A5">
+  <div class="rang">Station IV · Komplexe Potenzen</div>
+  <h2>Komplexe Potenzen: Rechnen in zwei Formen</h2>
+  <div class="wege"><a class="allein" href="../meilenstein_4/index.html?allein=1">Allein üben</a>
+    <a class="gruppe" href="../meilenstein_4/index.html">in der Gruppe</a></div>
+</section>
+</div>
+</main>
+<footer>MA02.02 Komplexe Zahlen · Henrike Allmendinger</footer>
+</body>
+</html>

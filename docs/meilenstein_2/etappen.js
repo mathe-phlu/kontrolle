@@ -505,6 +505,27 @@ ETAPPEN.push(etappe1);
   stilSetzen();
 
   const RAUM_DA = !!new URLSearchParams(location.search).get('raum');
+  /* NEU (Rike, 2026-12-07): «Ich übe allein» wie in Meilenstein 3 und 4 -
+     ohne Brett, ohne Aufnahme, «einfach immer ohne Aufnahme». Die Adresse
+     traegt `?allein=1`. Ein eigener Speicherplatz (wie etappen_m3.js),
+     damit Allein-Ueben und Gruppe sich nicht den Tisch umlegen.
+     aufnahme.html bleibt als Datei, ist aber nicht mehr verlinkt. */
+  const KZ_ALLEIN = !RAUM_DA && new URLSearchParams(location.search).get('allein') === '1';
+  try {
+    ['getItem', 'setItem', 'removeItem'].forEach(k => {
+      if (Object.prototype.hasOwnProperty.call(localStorage, k)) Storage.prototype.removeItem.call(localStorage, k);
+    });
+  } catch(_) {}
+  if (KZ_ALLEIN){
+    try {
+      const umleiten = k => k === _SPEICHER ? k + ':allein' : k;
+      const P = Storage.prototype;
+      const g = P.getItem, st = P.setItem, rm = P.removeItem;
+      P.getItem = function(k){ return g.call(this, umleiten(k)); };
+      P.setItem = function(k, v){ return st.call(this, umleiten(k), v); };
+      P.removeItem = function(k){ return rm.call(this, umleiten(k)); };
+    } catch(_) {}
+  }
 
   function pateHtml(){
     if (!D.pate) return '';
@@ -728,7 +749,7 @@ ETAPPEN.push(etappe1);
     const r = _losRaum.apply(this, arguments);
     if (!raumNachgeholt){
       raumNachgeholt = true;
-      if (!RAUM_DA && stand.gruppe){
+      if (!RAUM_DA && !KZ_ALLEIN && stand.gruppe){
         const u = new URL(location.href);
         u.searchParams.set('raum', raumname(stand.gruppe));
         history.replaceState(null, '', u);
@@ -743,17 +764,17 @@ ETAPPEN.push(etappe1);
     /* Steht der Raum schon in der Adresse, ist die Gruppe entschieden -
        dann faellt die Frage weg. Das ist der Weg fuer Rikes fertige
        Links und fuer jeden, der neu laedt. */
-    const alleinWeg = D.fassung_allein || 'aufnahme.html';
+    if (KZ_ALLEIN){ stand.gruppe = null; stand.aufnahme = false; los(); return; }
     rahmen(`<h2>${(D.start && D.start.titel) || ''}</h2>
       <div class="wahl" data-weg="gruppe"><b>Los geht's — in der Gruppe</b>
         <span>Sie arbeiten gemeinsam an einem Brett. Es wird nichts
         aufgezeichnet.</span></div>
-      <div class="wahl" data-weg="allein"><b>Wir machen's alleine</b>
-        <span>Vorgezogen oder nachgeholt, ohne Begleitung. Dann wird
-        aufgezeichnet und am Ende abgegeben.</span></div>`);
+      <div class="wahl" data-weg="allein"><b>Ich übe allein</b>
+        <span>Für sich erkunden, im eigenen Tempo. Es wird nichts
+        aufgezeichnet und nichts abgegeben.</span></div>`);
 
     document.querySelectorAll('.wahl').forEach(w => w.onclick = () => {
-      if (w.dataset.weg === 'allein'){ location.href = alleinWeg; return; }
+      if (w.dataset.weg === 'allein'){ location.href = location.pathname + '?allein=1'; return; }
       if (RAUM_DA){ stand.aufnahme = false; stand.etappe = 0; los(); }
       else gruppenfeld();
     });
