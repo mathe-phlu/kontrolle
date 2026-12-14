@@ -101,6 +101,10 @@ const STIL = `
 
 .m4tab .m4ja.form button{padding:3px 6px;font-size:12px}
 .m4tab .m4formzelle{white-space:nowrap}
+.m4tab .paar.m4zu{background:repeating-linear-gradient(135deg,rgba(0,0,0,.035) 0 6px,transparent 6px 12px);
+  border:1px dashed rgba(0,0,0,.18)}
+.m4tab .paar.m4zu::after{content:'erst entscheiden';display:flex;height:100%;align-items:center;justify-content:center;
+  font-size:11.5px;color:var(--matt)}
 .m4tafel .m4zone img{width:var(--m4karte,96px);display:block;filter:drop-shadow(0 1px 1.5px rgba(60,40,10,.18))}
 .m4tafel .m4zone .m4bild{display:inline-block;margin:2px;border:2px solid transparent}
 .m4tafel .m4zone .m4bild.ok{border-color:#3B8A4E}.m4tafel .m4zone .m4bild.nein{border-color:#B5452F}
@@ -383,7 +387,7 @@ function etappeEins(i){
 /* ══════════════════ Etappe 1 · Rechnen ══════════════════ */
 function etappeRechnen(i, auf){
   m4Buehne(auf || m4Auftrag(i), {id: 'E', name: 'Ergebniskarten', tisch: true},
-           'Rechnung · Form · Ergebnis · weitere Lösungen? · Was ist zu tun?');
+           'Rechnung · Form · Was ist zu tun? · Form von w · weitere Lösungen? · Ergebnis');
   const feld = document.getElementById('feld');
   const tisch = document.getElementById('feldE');
   const R = M4.rechnungen;
@@ -401,8 +405,8 @@ function etappeRechnen(i, auf){
     Object.values(els).forEach(el => { if (el.parentElement) el.remove(); });
     feld.style.setProperty('--m4karte', kw + 'px');
     feld.innerHTML = `<p class="m4start">${M4_START_HTML}</p>
-      <table class="m4tab"><thead><tr><th>Rechnung</th><th>Ich rechne mit <i>z</i> in</th><th>Ergebnis</th>
-      <th><i>w</i> kommt heraus in</th><th>Weitere Lösungen?</th><th>Was ist zu tun?</th><th></th></tr></thead><tbody></tbody></table>
+      <table class="m4tab"><thead><tr><th>Rechnung</th><th>Ich rechne mit <i>z</i> in</th><th>Was ist zu tun?</th>
+      <th><i>w</i> kommt heraus in</th><th>Weitere Lösungen?</th><th>Ergebnis</th><th></th></tr></thead><tbody></tbody></table>
       <div class="m4fuss"><button class="m4knopf voll" id="m4pruefen1">Prüfen</button>
       <span class="m4meldung" id="m4meldung1"></span></div>`;
     const tb = feld.querySelector('tbody');
@@ -413,15 +417,20 @@ function etappeRechnen(i, auf){
          Schritt 1 schon getroffen werden» - zuerst die Form, in der man
          rechnet, dann die Form des Ergebnisses. */
       const formen = g => `<div class="m4ja form" data-g="${g}"><button data-v="n">Normal</button><button data-v="p">Polar</button></div>`;
+      /* GEAENDERT (Rike, 2026-12-14): «Man soll immer ueberlegen, was das
+         Ergebnis ist.» Erst entscheiden - Form, was zu tun ist, Form von
+         w, weitere Loesungen -, dann die Ergebniskarte. Die Spalte
+         «Ergebnis» steht darum hinten und nimmt erst eine Karte, wenn
+         die vier Entscheidungen davor getroffen sind. */
       tr.innerHTML = `<td class="rech"><img src="karten/${r.id}.svg" alt="${r.name}"></td>
         <td class="m4formzelle">${formen('fs')}<span class="m4zeichen" data-z="s"></span></td>
-        <td class="erg"></td>
-        <td class="m4formzelle">${formen('fz')}<span class="m4zeichen" data-z="z"></span></td>
-        <td><div class="m4ja" data-g="w"><button data-v="ja">ja</button><button data-v="nein">nein</button></div>
-          <span class="m4zeichen" data-z="w"></span></td>
         <td><select data-t="0"><option value="">— wählen —</option>${optionen}</select>
             <select data-t="1"><option value="">— wählen —</option>${optionen}</select>
             <span class="m4zeichen" data-z="t"></span></td>
+        <td class="m4formzelle">${formen('fz')}<span class="m4zeichen" data-z="z"></span></td>
+        <td><div class="m4ja" data-g="w"><button data-v="ja">ja</button><button data-v="nein">nein</button></div>
+          <span class="m4zeichen" data-z="w"></span></td>
+        <td class="erg"></td>
         <td><button class="m4knopf leise" data-tipp>Tipp</button><div class="m4tippbox"></div></td>`;
       const p = m4Platz('e1-' + r.id, kw + 6, kh + 6);
       const zelle = tr.querySelector('.erg');
@@ -456,13 +465,22 @@ function etappeRechnen(i, auf){
     const wv = m4T('m4w:' + r.id);
     const w = wv ? (wv === 'ja') === r.weitere : null;
     const a = m4T('m4t:' + r.id + ':0'), b = m4T('m4t:' + r.id + ':1');
-    const t = (a && b) ? r.tun.some(([x, y]) => (a === x && b === y) || (a === y && b === x)) : null;
     /* Form: Streckungen gehen in beiden Formen, aber das Ergebnis kommt
        in der Form heraus, in der man gerechnet hat. */
     const fs = m4T('m4fs:' + r.id), fz = m4T('m4fz:' + r.id);
+    /* GEAENDERT (2026-12-14): «Was ist zu tun?» muss zur gewaehlten Form
+       passen - wer «Normal» waehlt und am Betrag dreht, hat ein ✗. */
+    const t = (a && b) ? r.tun.some(([f, x, y]) => (!fs || f === fs) &&
+                ((a === x && b === y) || (a === y && b === x))) : null;
     const sOk = fs ? r.feld.some(f => f[0] === fs) : null;
     const zOk = fz ? (sOk ? r.feld.includes(fs + fz) : r.feld.some(f => f[1] === fz)) : null;
     return {e, w, t, s: sOk, z: zOk};
+  }
+
+  /* Die vier Entscheidungen vor dem Ergebnis sind getroffen. */
+  function m4Bereit(r){
+    return !!(m4T('m4fs:' + r.id) && m4T('m4fz:' + r.id) && m4T('m4w:' + r.id)
+              && m4T('m4t:' + r.id + ':0') && m4T('m4t:' + r.id + ':1'));
   }
 
   function zeilen(){
@@ -482,6 +500,11 @@ function etappeRechnen(i, auf){
         if (v === null) offen++;
       });
       const p = tr.querySelector('.paar');
+      const bereit = m4Bereit(r);
+      const liegt = !!p.querySelector('.k');
+      p.dataset.fasst = bereit || liegt ? '1' : '0';
+      p.classList.toggle('m4zu', !bereit && !liegt);
+      p.title = bereit || liegt ? '' : 'Erst entscheiden: Form, was zu tun ist, Form von w, weitere Lösungen';
       p.classList.toggle('ok', geprueft && u.e === true);
       p.classList.toggle('nein', geprueft && u.e === false);
       const n = Number(m4T('m4tipp:' + r.id) || 0);
