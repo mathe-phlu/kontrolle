@@ -404,7 +404,12 @@ function etappeEins(i){
    laeuft nicht parallel zu den Rechnungen («die Dinge im Drop-Down
    stehen einfach untereinander»). Erst dann nimmt «Ergebnis» eine Karte. */
 function m4Form(r){ return r.vorgabe || m4T('m4fs:' + r.id); }
-function m4FormW(r){ return r.vorgabe || m4T('m4fz:' + r.id); }
+/* GEAENDERT (Rike, 2026-12-14): «Es soll die Frage sein, was kommt raus
+   ... dass, wenn ich in Normalform rechne, wirklich immer die Normalform
+   rauskommt. Und das ist das, was beim letzten anders ist.» Die Form von
+   w waehlt man darum bei JEDER Rechnung selbst, auch wo die Rechenform
+   vorgegeben ist. */
+function m4FormW(r){ return m4T('m4fz:' + r.id); }
 const M4_FORMNAME = {n: 'Normalform', p: 'Polarform'};
 
 function etappeRechnen(i, auf){
@@ -439,9 +444,9 @@ function etappeRechnen(i, auf){
         const r = RI[id];
         const tr = document.createElement('tr');
         tr.dataset.r = r.id;
-        const form = r.vorgabe
-          ? `<span class="m4fest">${M4_FORMNAME[r.vorgabe]}</span>`
-          : `<div class="m4formwahl"><span>Ich rechne mit <i>z</i> in</span>${formen('fs')}<span class="m4zeichen" data-z="s"></span>
+        const form = `<div class="m4formwahl"><span>Ich rechne mit <i>z</i> in</span>${r.vorgabe
+            ? `<span class="m4fest">${M4_FORMNAME[r.vorgabe]}</span><span></span>`
+            : `${formen('fs')}<span class="m4zeichen" data-z="s"></span>`}
              <span><i>w</i> kommt heraus in</span>${formen('fz')}<span class="m4zeichen" data-z="z"></span></div>`;
         tr.innerHTML = `<td class="rech"><img src="karten/${r.id}.svg" alt="${r.name}"></td>
           <td class="m4formzelle">${form}</td>
@@ -488,7 +493,7 @@ function etappeRechnen(i, auf){
     const w = wv ? (wv === 'ja') === r.weitere : null;
     const fs = m4Form(r), fz = m4FormW(r);
     const sOk = r.vorgabe ? true : fs ? r.feld.some(f => f[0] === fs) : null;
-    const zOk = r.vorgabe ? true : fz ? r.feld.some(f => f[1] === fz) : null;
+    const zOk = fz ? r.feld.some(f => f[1] === fz) : null;
     /* Die Vorhersage gilt nur in der richtigen Form: Wer e^z in
        Polarform rechnen will, hat bei «Was passiert?» ein ✗. */
     const a = m4T('m4v:' + r.id + ':0'), b = m4T('m4v:' + r.id + ':1');
@@ -496,8 +501,8 @@ function etappeRechnen(i, auf){
     return {e, w, t, s: sOk, z: zOk};
   }
 
-  /* Vor der Ergebniskarte: Form (nur e^z und Log), beide Teile
-     vorhergesagt, weitere Loesungen. */
+  /* Vor der Ergebniskarte: Rechenform (nur e^z und Log), Form von w,
+     beide Teile vorhergesagt, weitere Loesungen. */
   function m4Bereit(r){
     return !!(m4Form(r) && m4FormW(r) && m4T('m4w:' + r.id)
               && m4T('m4v:' + r.id + ':0') && m4T('m4v:' + r.id + ':1'));
@@ -622,8 +627,8 @@ function etappeReflexion(i, auf){
     al.innerHTML = !auf ? '' : `<div class="m4auf">
       Nur zwei Rechnungen wechseln die Form: <i>e<sup>z</sup></i> braucht <i>z</i> in Normalform
       und liefert <i>w</i> in Polarform — Log braucht <i>z</i> in Polarform und liefert <i>w</i>
-      in Normalform. Alle anderen bleiben in ihrer Form: Strecken geht in beiden Formen,
-      Potenzen und Wurzeln gehen in Polarform.
+      in Normalform. Alle anderen bleiben in ihrer Form: Wer in Normalform rechnet, bekommt
+      <i>w</i> in Normalform, wer in Polarform rechnet, <i>w</i> in Polarform.
       ${feld.querySelector('.m4bild.nein') ? '<br><br>Rot umrandet: Diese Rechnung gehört in ein anderes Feld.' : ''}</div>`;
     const n = links.querySelector('#m4notiz');
     if (document.activeElement !== n) n.value = m4T('m4notiz');
