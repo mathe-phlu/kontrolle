@@ -101,6 +101,15 @@ const STIL = `
 
 .m4tab .m4ja.form button{padding:3px 6px;font-size:12px}
 .m4tab .m4formzelle{white-space:nowrap}
+.m4tab tr.m4block td{font-size:12.5px;font-weight:700;color:var(--aktion);background:#F1EAF5;
+  padding:5px 8px;border-bottom:none;letter-spacing:.01em}
+.m4tab tr.m4block.frei td{color:#8A4B12;background:#FBF0E2}
+.m4tab .m4fest{display:inline-block;font-size:12px;font-weight:600;color:var(--aktion);border:1px solid var(--aktion);
+  padding:2px 7px;border-radius:2px;background:#fff}
+.m4tab .m4formwahl{display:grid;grid-template-columns:auto auto auto;gap:3px 5px;align-items:center;font-size:11.5px;color:var(--matt)}
+.m4tab td.m4was label{display:flex;align-items:center;gap:5px;margin:2px 0}
+.m4tab td.m4was label span{font-size:12px;color:var(--matt);min-width:76px}
+.m4tab td.m4was select{margin:0}
 .m4tab .paar.m4zu{background:repeating-linear-gradient(135deg,rgba(0,0,0,.035) 0 6px,transparent 6px 12px);
   border:1px dashed rgba(0,0,0,.18)}
 .m4tab .paar.m4zu::after{content:'erst entscheiden';display:flex;height:100%;align-items:center;justify-content:center;
@@ -384,73 +393,86 @@ function etappeEins(i){
   };
 }
 
-/* ══════════════════ Etappe 1 · Rechnen ══════════════════ */
+/* ══════════════════ Etappe 1 · Rechnen ══════════════════
+   GEAENDERT (Rike, 2026-12-14): «Die Form bleibt vorgegeben:
+   Verdoppeln und Verdreifachen in der Normalform, Wurzeln und Potenzen
+   in der Polarform ... Normal- oder Polarform waehlen die Studierenden
+   erst bei e hoch und beim Log. Bei jeder Operation entscheiden sie,
+   was herauskommt.» Die Tabelle steht in drei Bloecken (Normalform,
+   Polarform, Form selbst waehlen). Je Rechnung sagt man fuer beide
+   Teile voraus, was passiert - jede Auswahl hat dieselbe Liste, sie
+   laeuft nicht parallel zu den Rechnungen («die Dinge im Drop-Down
+   stehen einfach untereinander»). Erst dann nimmt «Ergebnis» eine Karte. */
+function m4Form(r){ return r.vorgabe || m4T('m4fs:' + r.id); }
+function m4FormW(r){ return r.vorgabe || m4T('m4fz:' + r.id); }
+const M4_FORMNAME = {n: 'Normalform', p: 'Polarform'};
+
 function etappeRechnen(i, auf){
   m4Buehne(auf || m4Auftrag(i), {id: 'E', name: 'Ergebniskarten', tisch: true},
-           'Rechnung · Form · Was ist zu tun? · Form von w · weitere Lösungen? · Ergebnis');
+           'Rechnung · Form · Was passiert? · weitere Lösungen? · Ergebnis');
   const feld = document.getElementById('feld');
   const tisch = document.getElementById('feldE');
-  const R = M4.rechnungen;
+  const R = M4.rechnungen, RI = Object.fromEntries(R.map(r => [r.id, r]));
   window._zustaendig = id => M4.ergebnisse.includes(id);
 
   const els = {};
   M4.ergebnisse.forEach(id => { els[id] = karte(id); });
   const T = m4Tisch(tisch, M4.ergebnisse, 4);
 
-  const optionen = M4.tun.map(g => `<optgroup label="${g.gruppe}">${
-    g.wahl.map(w => `<option value="${w.id}">${w.text}</option>`).join('')}</optgroup>`).join('');
+  const optionen = M4.was.map(w => `<option value="${w.id}">${w.text}</option>`).join('');
 
   function zeichnen(){
     const kw = M4_KW, kh = Math.round(kw * M4_SEITE);
     Object.values(els).forEach(el => { if (el.parentElement) el.remove(); });
     feld.style.setProperty('--m4karte', kw + 'px');
     feld.innerHTML = `<p class="m4start">${M4_START_HTML}</p>
-      <table class="m4tab"><thead><tr><th>Rechnung</th><th>Ich rechne mit <i>z</i> in</th><th>Was ist zu tun?</th>
-      <th><i>w</i> kommt heraus in</th><th>Weitere Lösungen?</th><th>Ergebnis</th><th></th></tr></thead><tbody></tbody></table>
+      <table class="m4tab"><thead><tr><th>Rechnung</th><th>Form</th><th>Was passiert?</th>
+      <th>Weitere Lösungen?</th><th>Ergebnis</th><th></th></tr></thead></table>
       <div class="m4fuss"><button class="m4knopf voll" id="m4pruefen1">Prüfen</button>
       <span class="m4meldung" id="m4meldung1"></span></div>`;
-    const tb = feld.querySelector('tbody');
-    R.forEach(r => {
-      const tr = document.createElement('tr');
-      tr.dataset.r = r.id;
-      /* NEU (Rike, 2026-12-07): «die Entscheidung muss eigentlich in
-         Schritt 1 schon getroffen werden» - zuerst die Form, in der man
-         rechnet, dann die Form des Ergebnisses. */
-      const formen = g => `<div class="m4ja form" data-g="${g}"><button data-v="n">Normal</button><button data-v="p">Polar</button></div>`;
-      /* GEAENDERT (Rike, 2026-12-14): «Man soll immer ueberlegen, was das
-         Ergebnis ist.» Erst entscheiden - Form, was zu tun ist, Form von
-         w, weitere Loesungen -, dann die Ergebniskarte. Die Spalte
-         «Ergebnis» steht darum hinten und nimmt erst eine Karte, wenn
-         die vier Entscheidungen davor getroffen sind. */
-      tr.innerHTML = `<td class="rech"><img src="karten/${r.id}.svg" alt="${r.name}"></td>
-        <td class="m4formzelle">${formen('fs')}<span class="m4zeichen" data-z="s"></span></td>
-        <td><select data-t="0"><option value="">— wählen —</option>${optionen}</select>
-            <select data-t="1"><option value="">— wählen —</option>${optionen}</select>
-            <span class="m4zeichen" data-z="t"></span></td>
-        <td class="m4formzelle">${formen('fz')}<span class="m4zeichen" data-z="z"></span></td>
-        <td><div class="m4ja" data-g="w"><button data-v="ja">ja</button><button data-v="nein">nein</button></div>
-          <span class="m4zeichen" data-z="w"></span></td>
-        <td class="erg"></td>
-        <td><button class="m4knopf leise" data-tipp>Tipp</button><div class="m4tippbox"></div></td>`;
-      const p = m4Platz('e1-' + r.id, kw + 6, kh + 6);
-      const zelle = tr.querySelector('.erg');
-      zelle.appendChild(p);
-      const z = document.createElement('span');
-      z.className = 'm4zeichen'; z.dataset.z = 'e';
-      zelle.appendChild(z);
-      tr.querySelectorAll('.m4ja button').forEach(bt => {
-        const g = bt.parentElement.dataset.g;
-        bt.onclick = () => { m4T('m4' + g + ':' + r.id, bt.dataset.v); m4T('m4p1', ''); zeilen(); };
+    const tab = feld.querySelector('table');
+    const formen = g => `<div class="m4ja form" data-g="${g}"><button data-v="n">Normal</button><button data-v="p">Polar</button></div>`;
+    M4.bloecke.forEach(b => {
+      const tb = document.createElement('tbody');
+      tb.innerHTML = `<tr class="m4block${b.form ? '' : ' frei'}"><td colspan="6">${b.titel}</td></tr>`;
+      b.ids.forEach(id => {
+        const r = RI[id];
+        const tr = document.createElement('tr');
+        tr.dataset.r = r.id;
+        const form = r.vorgabe
+          ? `<span class="m4fest">${M4_FORMNAME[r.vorgabe]}</span>`
+          : `<div class="m4formwahl"><span>Ich rechne mit <i>z</i> in</span>${formen('fs')}<span class="m4zeichen" data-z="s"></span>
+             <span><i>w</i> kommt heraus in</span>${formen('fz')}<span class="m4zeichen" data-z="z"></span></div>`;
+        tr.innerHTML = `<td class="rech"><img src="karten/${r.id}.svg" alt="${r.name}"></td>
+          <td class="m4formzelle">${form}</td>
+          <td class="m4was"><label><span data-teil="0"></span><select data-t="0"><option value="">— wählen —</option>${optionen}</select></label>
+              <label><span data-teil="1"></span><select data-t="1"><option value="">— wählen —</option>${optionen}</select></label>
+              <span class="m4zeichen" data-z="t"></span></td>
+          <td><div class="m4ja" data-g="w"><button data-v="ja">ja</button><button data-v="nein">nein</button></div>
+            <span class="m4zeichen" data-z="w"></span></td>
+          <td class="erg"></td>
+          <td><button class="m4knopf leise" data-tipp>Tipp</button><div class="m4tippbox"></div></td>`;
+        const p = m4Platz('e1-' + r.id, kw + 6, kh + 6);
+        const zelle = tr.querySelector('.erg');
+        zelle.appendChild(p);
+        const z = document.createElement('span');
+        z.className = 'm4zeichen'; z.dataset.z = 'e';
+        zelle.appendChild(z);
+        tr.querySelectorAll('.m4ja button').forEach(bt => {
+          const g = bt.parentElement.dataset.g;
+          bt.onclick = () => { m4T('m4' + g + ':' + r.id, bt.dataset.v); m4T('m4p1', ''); zeilen(); };
+        });
+        tr.querySelectorAll('select').forEach(s => {
+          s.value = m4T('m4v:' + r.id + ':' + s.dataset.t);
+          s.onchange = () => { m4T('m4v:' + r.id + ':' + s.dataset.t, s.value); m4T('m4p1', ''); zeilen(); };
+        });
+        tr.querySelector('[data-tipp]').onclick = () => {
+          const n = Math.min(2, Number(m4T('m4tipp:' + r.id) || 0) + 1);
+          m4T('m4tipp:' + r.id, String(n)); zeilen();
+        };
+        tb.appendChild(tr);
       });
-      tr.querySelectorAll('select').forEach(s => {
-        s.value = m4T('m4t:' + r.id + ':' + s.dataset.t);
-        s.onchange = () => { m4T('m4t:' + r.id + ':' + s.dataset.t, s.value); m4T('m4p1', ''); zeilen(); };
-      });
-      tr.querySelector('[data-tipp]').onclick = () => {
-        const n = Math.min(2, Number(m4T('m4tipp:' + r.id) || 0) + 1);
-        m4T('m4tipp:' + r.id, String(n)); zeilen();
-      };
-      tb.appendChild(tr);
+      tab.appendChild(tb);
     });
     feld.querySelector('#m4pruefen1').onclick = () => { m4T('m4p1', '1'); zeilen(); };
     T.breite();
@@ -464,23 +486,21 @@ function etappeRechnen(i, auf){
     const e = k ? M4.richtig[k] === r.id : null;
     const wv = m4T('m4w:' + r.id);
     const w = wv ? (wv === 'ja') === r.weitere : null;
-    const a = m4T('m4t:' + r.id + ':0'), b = m4T('m4t:' + r.id + ':1');
-    /* Form: Streckungen gehen in beiden Formen, aber das Ergebnis kommt
-       in der Form heraus, in der man gerechnet hat. */
-    const fs = m4T('m4fs:' + r.id), fz = m4T('m4fz:' + r.id);
-    /* GEAENDERT (2026-12-14): «Was ist zu tun?» muss zur gewaehlten Form
-       passen - wer «Normal» waehlt und am Betrag dreht, hat ein ✗. */
-    const t = (a && b) ? r.tun.some(([f, x, y]) => (!fs || f === fs) &&
-                ((a === x && b === y) || (a === y && b === x))) : null;
-    const sOk = fs ? r.feld.some(f => f[0] === fs) : null;
-    const zOk = fz ? (sOk ? r.feld.includes(fs + fz) : r.feld.some(f => f[1] === fz)) : null;
+    const fs = m4Form(r), fz = m4FormW(r);
+    const sOk = r.vorgabe ? true : fs ? r.feld.some(f => f[0] === fs) : null;
+    const zOk = r.vorgabe ? true : fz ? r.feld.some(f => f[1] === fz) : null;
+    /* Die Vorhersage gilt nur in der richtigen Form: Wer e^z in
+       Polarform rechnen will, hat bei «Was passiert?» ein ✗. */
+    const a = m4T('m4v:' + r.id + ':0'), b = m4T('m4v:' + r.id + ':1');
+    const t = (a && b) ? (sOk === true && a === r.was[0] && b === r.was[1]) : null;
     return {e, w, t, s: sOk, z: zOk};
   }
 
-  /* Die vier Entscheidungen vor dem Ergebnis sind getroffen. */
+  /* Vor der Ergebniskarte: Form (nur e^z und Log), beide Teile
+     vorhergesagt, weitere Loesungen. */
   function m4Bereit(r){
-    return !!(m4T('m4fs:' + r.id) && m4T('m4fz:' + r.id) && m4T('m4w:' + r.id)
-              && m4T('m4t:' + r.id + ':0') && m4T('m4t:' + r.id + ':1'));
+    return !!(m4Form(r) && m4FormW(r) && m4T('m4w:' + r.id)
+              && m4T('m4v:' + r.id + ':0') && m4T('m4v:' + r.id + ':1'));
   }
 
   function zeilen(){
@@ -491,20 +511,29 @@ function etappeRechnen(i, auf){
       if (!tr) return;
       tr.querySelectorAll('.m4ja button').forEach(bt =>
         bt.classList.toggle('an', bt.dataset.v === m4T('m4' + bt.parentElement.dataset.g + ':' + r.id)));
+      /* Die Teile heissen nach der Form: Realteil/Imaginaerteil oder
+         Betrag/Argument. Bei e^z und Log erst, wenn die Form gewaehlt ist. */
+      const fs = m4Form(r), teile = fs ? M4.teile[fs] : null;
+      [0, 1].forEach(j => {
+        tr.querySelector(`[data-teil="${j}"]`).textContent = teile ? teile[j] : (j ? '' : 'erst Form wählen');
+        const s = tr.querySelector(`select[data-t="${j}"]`);
+        s.disabled = !teile;
+        s.style.display = teile ? '' : 'none';
+      });
       const u = urteil(r);
       [['s', u.s], ['e', u.e], ['z', u.z], ['w', u.w], ['t', u.t]].forEach(([n, v]) => {
         const z = tr.querySelector(`[data-z="${n}"]`);
+        if (!z) return;
         z.className = 'm4zeichen' + (geprueft && v !== null ? (v ? ' ok' : ' nein') : '');
         z.textContent = geprueft && v !== null ? (v ? '✓' : '✗') : '';
-        if (v !== true) alle = false;
-        if (v === null) offen++;
       });
+      [u.s, u.e, u.z, u.w, u.t].forEach(v => { if (v !== true) alle = false; if (v === null) offen++; });
       const p = tr.querySelector('.paar');
       const bereit = m4Bereit(r);
       const liegt = !!p.querySelector('.k');
       p.dataset.fasst = bereit || liegt ? '1' : '0';
       p.classList.toggle('m4zu', !bereit && !liegt);
-      p.title = bereit || liegt ? '' : 'Erst entscheiden: Form, was zu tun ist, Form von w, weitere Lösungen';
+      p.title = bereit || liegt ? '' : 'Erst entscheiden, was herauskommt';
       p.classList.toggle('ok', geprueft && u.e === true);
       p.classList.toggle('nein', geprueft && u.e === false);
       const n = Number(m4T('m4tipp:' + r.id) || 0);
@@ -524,7 +553,7 @@ function etappeRechnen(i, auf){
   window._m3neu = () => { m4Verteilen(els, tisch); T.ordnen(); zeilen(); };
   window._m4auffrischen = () => {
     feld.querySelectorAll('tr[data-r] select').forEach(s => {
-      if (document.activeElement !== s) s.value = m4T('m4t:' + s.closest('tr').dataset.r + ':' + s.dataset.t);
+      if (document.activeElement !== s) s.value = m4T('m4v:' + s.closest('tr').dataset.r + ':' + s.dataset.t);
     });
     zeilen();
   };
@@ -578,7 +607,7 @@ function etappeReflexion(i, auf){
     feld.querySelectorAll('.m4zone').forEach(z => { z.innerHTML = ''; });
     const offen = [];
     R.forEach(r => {
-      const f = m4T('m4fs:' + r.id) + m4T('m4fz:' + r.id);
+      const f = (m4Form(r) || '') + (m4FormW(r) || '');
       const z = f.length === 2 && feld.querySelector(`.m4zone[data-f="${f}"]`);
       if (!z){ offen.push(r.name); return; }
       const d = document.createElement('span');
